@@ -1,8 +1,8 @@
-# Nougat design draft
+# headls design draft
 
-Nougat is an open source CLI for company source management across code, documents, organizational records, and other files. Humans and agents working on their behalf are collectively called people. Work happens in isolated tasks, incorporates upstream changes continuously, and enters a shared environment through governed changes.
+headls is an open source CLI for company source management across code, documents, organizational records, and other files. Humans and agents working on their behalf are collectively called people. Work happens in isolated tasks, incorporates upstream changes continuously, and enters a shared environment through governed changes.
 
-The CLI runs on a local machine without a server or hosting account. Adapters connect the same framework to local files, shared storage such as Google Drive, GitHub, or an optional Nougat hosting service. Durable history, change indexing, and governance belong to the framework; the storage provider supplies persistence and its declared access and concurrency capabilities.
+The CLI runs on a local machine without a server or hosting account. Adapters connect the same framework to local files, shared storage such as Google Drive, GitHub, or an optional headls hosting service. Durable history, change indexing, and governance belong to the framework; the storage provider supplies persistence and its declared access and concurrency capabilities.
 
 ## Agreed requirements
 
@@ -22,7 +22,7 @@ The CLI runs on a local machine without a server or hosting account. Adapters co
 - The project is open source, with an optional hosting service. The license remains to be selected.
 - A repository can operate entirely on a local machine, with no remote setup.
 - Storage is replaceable through adapters that securely read and write files or objects. Intended targets include local files, Google Drive, and GitHub.
-- A GitHub adapter uses GitHub as a place to store Nougat content and records. Existing Git history is not imported, and GitHub branches and pull requests are not the Nougat workflow.
+- A GitHub adapter uses GitHub as a place to store headls content and records. Existing Git history is not imported, and GitHub branches and pull requests are not the headls workflow.
 - The system maintains its own durable version history and change indexes, independently of the storage provider's history.
 
 The following mechanics are proposals for discussion.
@@ -114,44 +114,44 @@ A distillation is an optional derived record describing intent, material decisio
 
 ## CLI and core API shape
 
-The primary public interface is `nugit`. Commands call an in-process core API; an HTTP service is not required. Agent integrations use the same commands with structured input and `--json` output. Command names below are proposals.
+The primary public interface is `headls`. Commands call an in-process core API; an HTTP service is not required. Agent integrations use the same commands with structured input and `--json` output. Command names below are proposals.
 
 | Example command | Operation |
 | --- | --- |
-| `nugit init ./company` | Create a fully local repository. |
-| `nugit remote add origin --adapter drive --location <folder-id>` | Configure an optional storage target. |
-| `nugit clone <location> --adapter github` | Copy an existing Nougat repository from GitHub-backed storage. |
-| `nugit status --json` | Report local state, conflicts, and known remote freshness. |
-| `nugit env create staging --from main` | Create an environment. |
-| `nugit volt create ./hr/records --kind company` | Explicitly gate a repository area. |
-| `nugit task create onboarding --env main --parent policy-update` | Create a stacked task. |
-| `nugit diff --task onboarding` | Inspect the task's own contribution. |
-| `nugit record --task onboarding -m "Update checklist"` | Record authorized working-file changes in history. |
-| `nugit conflict resolve <conflict-id> --task onboarding` | Record a resolution against an identified evaluation. |
-| `nugit cr open --task onboarding` | Propose integration. |
-| `nugit check run --cr <cr-id>` | Run required checks on the candidate. |
-| `nugit cr review <cr-id> --approve --candidate <view-id>` | Approve an exact candidate. |
-| `nugit cr merge <cr-id>` | Integrate a current approved candidate. |
-| `nugit session attach <session-file> --task onboarding` | Attach agent activity. |
-| `nugit session distill <session-id>` | Optionally distill an attached session. |
-| `nugit sync` | Exchange durable records and refresh dependent tasks. |
-| `nugit log --path hr/records` | Inspect authorized change history. |
+| `headls init ./company` | Create a fully local repository. |
+| `headls remote add origin --adapter drive --location <folder-id>` | Configure an optional storage target. |
+| `headls clone <location> --adapter github` | Copy an existing headls repository from GitHub-backed storage. |
+| `headls status --json` | Report local state, conflicts, and known remote freshness. |
+| `headls env create staging --from main` | Create an environment. |
+| `headls volt create ./hr/records --kind company` | Explicitly gate a repository area. |
+| `headls task create onboarding --env main --parent policy-update` | Create a stacked task. |
+| `headls diff --task onboarding` | Inspect the task's own contribution. |
+| `headls record --task onboarding -m "Update checklist"` | Record authorized working-file changes in history. |
+| `headls conflict resolve <conflict-id> --task onboarding` | Record a resolution against an identified evaluation. |
+| `headls cr open --task onboarding` | Propose integration. |
+| `headls check run --cr <cr-id>` | Run required checks on the candidate. |
+| `headls cr review <cr-id> --approve --candidate <view-id>` | Approve an exact candidate. |
+| `headls cr merge <cr-id>` | Integrate a current approved candidate. |
+| `headls session attach <session-file> --task onboarding` | Attach agent activity. |
+| `headls session distill <session-id>` | Optionally distill an attached session. |
+| `headls sync` | Exchange durable records and refresh dependent tasks. |
+| `headls log --path hr/records` | Inspect authorized change history. |
 
 Stable IDs identify resources independently of paths and display names. The core API exposes operations such as `createTask`, `applyOperations`, `evaluateTask`, `submitReview`, and `integrateChangeRequest`. Mutation contracts need idempotency keys and expected revisions. Operation batches require per-object authorization, with no partial application when one operation fails.
 
-Local commands perform evaluation and checks as needed. An optional `nugit watch` process can react to filesystem or remote changes while running; correctness must not depend on an always-on daemon. Synchronization refreshes authorization before publishing shared state. Offline edits and reviews remain proposals until their authority is validated against the current published state.
+Local commands perform evaluation and checks as needed. An optional `headls watch` process can react to filesystem or remote changes while running; correctness must not depend on an always-on daemon. Synchronization refreshes authorization before publishing shared state. Offline edits and reviews remain proposals until their authority is validated against the current published state.
 
 ## Portable history and indexes
 
 The proposed durable format contains immutable content objects, snapshots with ancestry, authored operations, policies, task and CR records, reviews, check evidence, session references, and integration records. Working files and local indexes are materialized views of those records. A complete repository export includes every record needed to reconstruct its history within the exporter's authorized scope.
 
-An initial layout could use `.nugit/` for repository configuration, object references, and disposable local caches. Physical object placement belongs to the adapter. Caches and change indexes must be rebuildable; a local database may accelerate path history, diffs, dependency tracking, and search without becoming the only copy of authoritative state. Private indexes follow volt access boundaries.
+An initial layout could use `.headls/` for repository configuration, object references, and disposable local caches. Physical object placement belongs to the adapter. Caches and change indexes must be rebuildable; a local database may accelerate path history, diffs, dependency tracking, and search without becoming the only copy of authoritative state. Private indexes follow volt access boundaries.
 
-Nougat records its own revisions, ancestry, authorship, messages, and change indexes. Tasks, policies, reviews, and sessions are native records in that history. Existing Git history is not adopted; the native history format remains to be specified.
+headls records its own revisions, ancestry, authorship, messages, and change indexes. Tasks, policies, reviews, and sessions are native records in that history. Existing Git history is not adopted; the native history format remains to be specified.
 
-The framework stores historical versions as retained objects, independently of the provider's own file revision history. Google Drive documents that older blob revisions can be purged and revision listings can be incomplete; this makes provider revision history unsuitable as the sole Nougat history store. [Google Drive revision documentation](https://developers.google.com/workspace/drive/api/guides/manage-revisions).
+The framework stores historical versions as retained objects, independently of the provider's own file revision history. Google Drive documents that older blob revisions can be purged and revision listings can be incomplete; this makes provider revision history unsuitable as the sole headls history store. [Google Drive revision documentation](https://developers.google.com/workspace/drive/api/guides/manage-revisions).
 
-Changing adapters copies authorized durable objects and refs, verifies integrity and completeness, and rebuilds local indexes. Format versioning and migration rules belong to Nougat, so changing hosts does not change repository semantics.
+Changing adapters copies authorized durable objects and refs, verifies integrity and completeness, and rebuilds local indexes. Format versioning and migration rules belong to headls, so changing hosts does not change repository semantics.
 
 ## Storage adapter contract
 
@@ -173,7 +173,7 @@ Adapter capability checks must reject unsupported operating modes. Shared-storag
 
 ## Security with replaceable storage
 
-Authorization cannot rely on an untrusted CLI voluntarily obeying `dir.yaml`. Proposed shared records are signed by identified people or delegated agents, and the core validates permissions, approvals, and policy transitions before accepting a published state. Storage credentials alone do not confer Nougat authority. Provider access controls still matter for preventing raw deletion or corruption; signatures detect unauthorized changes but do not provide availability.
+Authorization cannot rely on an untrusted CLI voluntarily obeying `dir.yaml`. Proposed shared records are signed by identified people or delegated agents, and the core validates permissions, approvals, and policy transitions before accepting a published state. Storage credentials alone do not confer headls authority. Provider access controls still matter for preventing raw deletion or corruption; signatures detect unauthorized changes but do not provide availability.
 
 Volt content, private manifests, session evidence, and indexes need encryption or independently enforced storage isolation before reaching a storage location readable by people outside that volt. A company-readable Git tree must never contain personal volt plaintext. Encryption keys stay separate from shared repository bytes, with authorized key distribution handled independently of provider credentials. Selecting encryption, key recovery, revocation, and administrative access rules remains a separate design step.
 
@@ -181,9 +181,9 @@ Local operation uses the same policy and history model, with OS access controls 
 
 ## GitHub storage adapter
 
-The GitHub adapter implements the same storage contract as the local and Drive adapters. A designated GitHub repository stores Nougat content objects, history, manifests, policies, and other durable records. The CLI supplies the workflow and interprets the stored state.
+The GitHub adapter implements the same storage contract as the local and Drive adapters. A designated GitHub repository stores headls content objects, history, manifests, policies, and other durable records. The CLI supplies the workflow and interprets the stored state.
 
-Nougat owns its revisions, environments, tasks, stacks, change requests, and reviews. The adapter does not import existing Git history or map Nougat tasks and change requests to GitHub branches and pull requests. Any Git commits or refs used internally by the adapter are storage bookkeeping.
+headls owns its revisions, environments, tasks, stacks, change requests, and reviews. The adapter does not import existing Git history or map headls tasks and change requests to GitHub branches and pull requests. Any Git commits or refs used internally by the adapter are storage bookkeeping.
 
 The adapter must implement secure object access and safe publication under the shared adapter contract. Restricted volts require isolated or encrypted storage. Changes made directly to the backing storage are validated as storage integrity and authorization events before the core accepts them.
 
@@ -199,6 +199,6 @@ The optional hosting service supplies a managed adapter and conveniences such as
 2. Do dev, staging, and personal environments also continuously inherit main, or are they independent streams with explicit promotion?
 3. Which directory policy syntax, inheritance rules, and file security flags form the initial contract?
 4. Which administrative operations may bypass change requests or required checks, and how is that authority granted?
-5. Which native format stores Nougat's history, records, and indexes?
+5. Which native format should headls use for history, records, and indexes?
 6. What publication protocol enables safe multiwriter operation for each storage adapter?
 7. Which Rust or TypeScript implementation and open source license best fit the agreed format and adapter contract?
