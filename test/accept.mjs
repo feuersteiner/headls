@@ -153,7 +153,7 @@ async function suite(mode) {
       "one CAS winner, stale loser, conflict, fresh client read main=1",
     );
     await cmd("alex", "status");
-    if (mode !== "live") {
+    {
       await cmd("alex", "task", "billing");
       await cmd("alex", "new", "billing", "invoice", "1042");
       await cmd("alex", "test", "billing");
@@ -209,7 +209,7 @@ async function suite(mode) {
     assert.equal((await inspect("alex", "c")).checked, false);
     await fail(/fresh test/, "alex", "publish", "c");
     await fail(/forbidden/, "dan", "status");
-    assert.equal((await cmd("owner", "status")).main, mode === "live" ? 1 : 2);
+    assert.equal((await cmd("owner", "status")).main, 2);
     console.log(
       mode,
       "volt denied, revocation invalidated evidence, no partial publish",

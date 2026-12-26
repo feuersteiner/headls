@@ -79,7 +79,7 @@ The example writes one draft in a fresh directory. On subsequent edits use the e
 
 ## Version 0.2 finance example
 
-Use a **fresh embedded or loopback repository**. The deployed private Site remains on 0.1 and supports the earlier walkthrough. Its source deployment requires a push to its configured main branch. The 0.2 CLI was tested locally against both server versions. Use this replacement sequence after joining the same clients and before cleanup.
+Use a **fresh repository** on the private Site, in embedded mode or over loopback. The private deployment runs 0.2.0. Use this replacement sequence after joining the same clients and before cleanup. The live test includes both the Markdown race and Finance approvals.
 
 ```bash
 (cd alex && headls task billing && headls new billing invoice 1042 &&

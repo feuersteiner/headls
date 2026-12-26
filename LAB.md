@@ -14,7 +14,7 @@ Owner can provision, revoke and clean up. Alex and Bea are the editing team. Cam
 
 ## Version 0.2 workflows
 
-Start a fresh local or loopback repository. Version 0.1 snapshots lack provider pins and need a new repository to use these workflows. The earlier private Site still serves 0.1. No upgrade or migration has been applied there.
+Start a fresh repository for 0.2.0. Version 0.1 snapshots lack provider pins. The Site now serves 0.2.0 without altering old snapshots or changing the D1 schema.
 
 - Alex is a Finance editor. Use `new billing invoice 1042` after `task billing`. The server plans finance/invoices/1042.md and records its identity, path, workflow version and initial content digest. A direct save cannot invent that evidence. The built-in recipe emits one file. A replacement may emit up to ten, with all authorization and collision checks performed before persistence.
 - `inbox` lists pending eligible reviews. `review billing` shows current findings, changes, requirements and an exact candidate such as billing@1-HEX. Pass the entire value to approve or publish after inspection. The task-name shorthand sends the locally pinned candidate too. The author inspects with changes. The general changes command also allows authorized collaborators to inspect unsubmitted drafts. It does not create an inbox request.

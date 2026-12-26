@@ -75,7 +75,7 @@ Sites reported a successful owner-private deployment at https://headls-lab.feuer
 
 ## Version 0.2 finalization
 
-Packed and installed headls-lab-0.2.0.tgz. Ran npm test with HEADLS_BIN pointing at the new installed CLI. The direct hook tests use an in-memory SQLite database. The acceptance suite uses separate CLI processes and disk-backed SQLite with and without an HTTP server. The revised finance walkthrough also published invoice 1042, read it back as a guest and removed the test repo. The earlier Markdown walkthrough passed with the 0.2 client against a locally started copy of the archived 0.1 server. Neither result verifies the hosted gateway. The live test targets only the original API subset.
+Packed and installed headls-lab-0.2.0.tgz. Ran npm test with HEADLS_BIN pointing at the new installed CLI. The direct hook tests use an in-memory SQLite database. The acceptance suite uses separate CLI processes and disk-backed SQLite with and without an HTTP server. The revised finance walkthrough also published invoice 1042, read it back as a guest and removed the test repo. The earlier Markdown walkthrough passed with the 0.2 client against a locally started copy of the archived 0.1 server. Neither result verifies the hosted gateway. The live test now includes the Finance scenarios.
 
 ```text
 Created smoke-REDACTED
@@ -109,4 +109,8 @@ http cleanup verified
 
 TLC was rerun without changing the abstraction. The same successful counts and both expected mutant counterexamples were observed. Hook execution, team composition, invoice identity and mixed-directory enforcement are tested in JavaScript only. They are outside this model.
 
-The Site remains owner-private at version 0.1. Its configured deployment branch is main. No further push or deployment was made during finalization. The Cloud instance needs the pending grant for headls-lab.feuersteiner.chatgpt.site applied before another hosted CLI attempt.
+## Private deployment of 0.2.0
+
+Sites reported success for deployment appgdep_6b30267c995c8191b03b4930168b7dd1, saved Site version 3, with source commit e5d158ea2b07f45d156fa092648da5c443016925. The deployed entry point is identical to core.mjs in this archive. Its SHA-256 is f58df836174b737fa971d5e60cf49977ee13c294386d8992a0704aeb4f18dee8. Sites confirmed the same single-owner access policy, URL and D1 DB binding with table roots. The initial migration is unchanged. The 0.1 archive and saved Site version 2 remain available.
+
+The Cloud network grant has not been applied. No request to the blocked hostname was retried. Use the live test in README.md on an authorized network to check real gateway rejection, persistence, approvals and concurrency.
