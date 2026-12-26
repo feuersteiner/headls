@@ -1,0 +1,17 @@
+{
+  "name": "headls-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.17"
+  },
+  "bin": {
+    "headls": "cli.mjs"
+  },
+  "scripts": {
+    "test": "node test/accept.mjs",
+    "model": "bash model/check.sh",
+    "build": "node --check cli.mjs && node --check server.mjs && node --check core.mjs"
+  }
+}

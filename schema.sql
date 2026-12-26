@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS roots (
+ repo TEXT NOT NULL, seq INTEGER NOT NULL, digest TEXT NOT NULL, body TEXT NOT NULL,
+ PRIMARY KEY (repo,seq)
+);

@@ -1,0 +1,5 @@
+.headls/
+draft-*.md
+*.sqlite*
+states/
+*.tla.bin
