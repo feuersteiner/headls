@@ -4,7 +4,12 @@ headls is an open source CLI for company source management across code, document
 
 The CLI runs on a local machine without a server or hosting account. Adapters connect the same framework to local files, shared storage such as Google Drive, GitHub, or an optional headls hosting service. Durable history, change indexing, and governance belong to the framework; the storage provider supplies persistence and its declared access and concurrency capabilities.
 
+This draft incorporates the cloud handoff. The Node prototype implements a subset described in [LAB.md](LAB.md). Examples here are proposed interfaces.
+
 ## Agreed requirements
+
+- Teams grant directory access. Individual exceptions are possible. Editing, managing access and approving work are independent.
+- Accepted policy selects replaceable structure, creation and testing providers. Submit and each approval require fresh, passing checks.
 
 - People can create, read, update, and delete content according to repository, directory, and file permissions.
 - Administrators manage company content and company volts. The initial requirement gives admins CRUD everywhere; how this interacts with personal volt privacy remains an open decision.
@@ -33,6 +38,7 @@ The following mechanics are proposals for discussion.
 | --- | --- |
 | Company | Identity, membership, administrative authority, and repository ownership. |
 | Person | A human identity, permissions, manager, and review relationships. |
+| Team | A named group with access grants and review responsibilities. |
 | Agent delegation | Authority to act for a person, bounded by scope, actions, and expiry. |
 | Repository | A namespace of content, environments, tasks, and access rules. |
 | Environment | A named stream of accepted state with its own change admission rules. |
@@ -52,6 +58,8 @@ Volt identity survives path changes. Moving content out of a volt is an explicit
 Permissions cover content, history, search, diffs, previews, checks, session records, and distillations. Unauthorized readers must not discover private content through metadata or shared activity feeds. References to restricted objects do not grant access to those objects.
 
 Directory rules inherit through the tree, subject to repository and volt constraints. A child rule cannot override a boundary the editor lacks authority to change. Editing a policy file in a task proposes a policy change; current authorized policy determines who may approve it. Exact inheritance and deny precedence remain to be specified.
+
+Grant access once to a team. Removing a member immediately withdraws that grant. Audits should explain remaining grants. A volt always requires an explicit grant. For example, Finance editors do not automatically have approval authority. A finance directory can require two distinct approvals, including one from Leadership, plus passing tests.
 
 ## Environments
 
@@ -94,7 +102,21 @@ Tasks merge in dependency order through separate change requests by default. Aft
 
 Canceling a parent does not silently accept, discard, or transplant its work. Descendants are blocked until the parent is restored or they are explicitly reparented with a reviewable diff. Atomic integration of an entire stack remains an optional future capability.
 
+## Workflow hooks
+
+Accepted policy pins provider versions. Only headls can change records or grant access. Adapters receive authorized inputs. Missing providers, timeouts, invalid responses and changes while testing must prevent publication.
+
+| Hook | Decision | Possible adapter |
+| --- | --- | --- |
+| structure({ tree, changes }) | Decide permitted paths, rejection reasons and required creation workflow per destination. | contextrie |
+| create({ kind, inputs }) | Plan paths and contents for one or more new files. | agent-recipes |
+| test({ candidate, stage }) | Evaluate a fixed, read-only candidate and return individual findings and pass/fail results. | agentests |
+
+These integrations are proposals. For invoice 1042, the creation plan might target finance/invoices/1042.md. Check authority, layout, file identities and collisions across the whole plan. Record creation evidence with all files atomically. Reject manual creation where policy requires that evidence. Revalidate the resulting tree on save and submission. Moves, restores and promotions must satisfy the same destination rules. A path with no required workflow needs no creation evidence.
+
 ## Change requests and checks
+
+The candidate identifies its task, revision, target, parent evaluation where applicable, policy and provider versions. Submit runs tests before placing a request in an inbox. Review shows the exact candidate and findings. Approval runs tests again. Recording evidence requires rechecking the current basis and actor after checks finish. Publication validates all affected directories, current membership, delegation, passing results and distinct eligible reviews in the same atomic transition. A changed candidate needs fresh tests, submission and approvals.
 
 A change request binds a task to a target environment and records its author, required reviewers, requested reviewers, approvals, and check results. Manager relationships can provide default reviewers, but an actual approval requires current authority over the affected scope. Cross-area changes may require several authorized reviewers.
 
@@ -116,26 +138,19 @@ A distillation is an optional derived record describing intent, material decisio
 
 The primary public interface is `headls`. Commands call an in-process core API; an HTTP service is not required. Agent integrations use the same commands with structured input and `--json` output. Command names below are proposals.
 
-| Example command | Operation |
+| Purpose | Proposed commands |
 | --- | --- |
-| `headls init ./company` | Create a fully local repository. |
-| `headls remote add origin --adapter drive --location <folder-id>` | Configure an optional storage target. |
-| `headls clone <location> --adapter github` | Copy an existing headls repository from GitHub-backed storage. |
-| `headls status --json` | Report local state, conflicts, and known remote freshness. |
-| `headls env create staging --from main` | Create an environment. |
-| `headls volt create ./hr/records --kind company` | Explicitly gate a repository area. |
-| `headls task create onboarding --env main --parent policy-update` | Create a stacked task. |
-| `headls diff --task onboarding` | Inspect the task's own contribution. |
-| `headls record --task onboarding -m "Update checklist"` | Record authorized working-file changes in history. |
-| `headls conflict resolve <conflict-id> --task onboarding` | Record a resolution against an identified evaluation. |
-| `headls cr open --task onboarding` | Propose integration. |
-| `headls check run --cr <cr-id>` | Run required checks on the candidate. |
-| `headls cr review <cr-id> --approve --candidate <view-id>` | Approve an exact candidate. |
-| `headls cr merge <cr-id>` | Integrate a current approved candidate. |
-| `headls session attach <session-file> --task onboarding` | Attach agent activity. |
-| `headls session distill <session-id>` | Optionally distill an attached session. |
-| `headls sync` | Exchange durable records and refresh dependent tasks. |
-| `headls log --path hr/records` | Inspect authorized change history. |
+| Local or remote | create company, join LOCATION --adapter github, remote add origin --adapter drive --location ID |
+| People and teams | people, invite alex@example.org, team create finance, team add finance alex, team remove finance alex, teams |
+| Access and auditing | access ./finance @finance edit, request access ./finance, access alex, lock PATH, unlock PATH |
+| Directory requirements | require ./finance approval @leadership, require ./finance approvals 2, require ./finance checks |
+| Work | tasks, work billing, new invoice --number 1042, changes, save MESSAGE, assign alex, pause, cancel |
+| Conflicts and recovery | conflicts, resolve ID, history PATH, undo, restore PATH --from REV |
+| Review | submit, inbox, requests, review 42, comment 42@7 MESSAGE, return 42@7, reject 42@7, approve 42@7, publish 42@7 |
+| Environments | environments, environment create staging --from main, promote staging@7 --to main |
+| Agents | delegate AGENT --task billing --allow edit --until TIME, sessions, session attach FILE, session distill ID |
+
+Use view, edit or manage for grants, none for a denial and inherit to remove an override. Return asks for more work and reject closes a request. Recovery produces new work with retained history. Promotion proposes work against destination rules. Both reviewers inspect and approve the same invoice revision before the author publishes it.
 
 Stable IDs identify resources independently of paths and display names. The core API exposes operations such as `createTask`, `applyOperations`, `evaluateTask`, `submitReview`, and `integrateChangeRequest`. Mutation contracts need idempotency keys and expected revisions. Operation batches require per-object authorization, with no partial application when one operation fails.
 

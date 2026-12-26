@@ -76,3 +76,21 @@ echo "Local client directories and drafts remain in $lab"
 ```
 
 The example writes one draft in a fresh directory. On subsequent edits use the exact filename returned by work. Remove only your temporary client directories when finished. If a test fails it prints the retained directory. Enter its local, http or live owner directory, run `headls status`, then `headls cleanup REPO` with that exact synthetic ID. A new init requires a fresh directory.
+
+## Version 0.2 finance example
+
+Use a **fresh embedded or loopback repository**. The deployed private Site remains on 0.1 and supports the earlier walkthrough. Its source deployment requires a push to its configured main branch. The 0.2 CLI was tested locally against both server versions. Use this replacement sequence after joining the same clients and before cleanup.
+
+```bash
+(cd alex && headls task billing && headls new billing invoice 1042 &&
+ headls test billing && headls submit billing)
+for who in cam dan; do
+  (cd "$who" && headls inbox && headls review billing && headls approve billing)
+done
+(cd alex && headls changes billing && headls publish billing)
+(cd guest && headls read finance/invoices/1042.md)
+```
+
+See LAB.md for pinned revision syntax and authorization. contextrie, agent-recipes and agentests remain possible adapters. No external packages or model calls are used.
+
+For the private Site an authenticated owner can retrieve the existing service credential through Sites get_site for project appgprj_6b302273770c8191a8d4f8ee62b47a49. The field is siwc_bypass_bearer_token. Only on an explicit owner request can the Sites action generate_siwc_bypass_token issue or rotate it. Rotation invalidates the previous credential. Keep the value in a secure local secret store. The CLI uses OAI-Sites-Authorization with the Bearer scheme. Never paste it into chat, source, command history or output. No issuance or rotation was performed.

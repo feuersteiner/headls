@@ -12,13 +12,23 @@
 
 Owner can provision, revoke and clean up. Alex and Bea are the editing team. Cam and Dan are both required reviewers and cannot author. Guest can read ordinary material. Only Alex, Cam and Dan can see volt content through the API. Only Alex edits it. Roles are lowercase on disk. Init generates random capability keys, stores only their digests on the server and writes reusable invitations locally. No client-supplied actor or test result grants authority. An owner controlling all invitations can simulate all roles. The authenticated Sites gateway is the outer boundary, with an independent capability per synthetic actor. Local SQLite trusts filesystem access. Loopback HTTP is for a trusted machine only.
 
-Trusted server code calls `handle(request, db, hooks)` in core.mjs. Supply a complete replacement object or override fields of defaults in trusted host code. Functions may be async. Missing hooks when needed, thrown errors, and non-true check responses fail closed. No task can supply executable code.
+## Version 0.2 workflows
 
-| Hook | Contract and default |
+Start a fresh local or loopback repository. Version 0.1 snapshots lack provider pins and need a new repository to use these workflows. The earlier private Site still serves 0.1. No upgrade or migration has been applied there.
+
+- Alex is a Finance editor. Use `new billing invoice 1042` after `task billing`. The server plans finance/invoices/1042.md and records its identity, path, workflow version and initial content digest. A direct save cannot invent that evidence. The built-in recipe emits one file. A replacement may emit up to ten, with all authorization and collision checks performed before persistence.
+- `inbox` lists pending eligible reviews. `review billing` shows current findings, changes, requirements and an exact candidate such as billing@1-HEX. Pass the entire value to approve or publish after inspection. The task-name shorthand sends the locally pinned candidate too. The author inspects with changes. The general changes command also allows authorized collaborators to inspect unsubmitted drafts. It does not create an inbox request.
+- All directories require two distinct active reviewers. Any invoice in a mixed task additionally requires a Leadership reviewer. Dan starts in Leadership. Owner can use `team remove leadership dan` to test loss of that grant without revoking ordinary review access. The other fixed teams are finance, editors and reviewers. Removal advances policy, invalidating pending evidence. There is no add command yet.
+
+Trusted server code calls `handle(request, db, hooks)` in core.mjs. Supply trusted asynchronous or synchronous functions and a versions object with structure, create and test identifiers. Init pins that object. Use a fresh repository when changing provider versions. Arguments are cloned and frozen. Only trusted providers authorized for the complete tree may be installed. A 1500 ms timeout rejects a pending promise. It cannot preempt synchronous code or sandbox providers.
+
+| Hook | Required result |
 | --- | --- |
-| structure(path) | Return true to accept a path within the fixed permission boundary. One Markdown filename of lowercase alphanumerics, underscores or hyphens under docs/ or volt/. The first character must be alphanumeric. |
-| create(path) | Return initial text for a new draft. Default is a heading derived from the basename. This is a template, never a permission grant. |
-| test(tree) | Return true only if the full candidate passes. Each text must start with a level-one heading and exclude FAIL. Treat inputs as confidential and immutable. No shell is invoked. |
+| structure({tree, changes}) | An array with exactly one decision per resulting path, including path, allowed, workflow (null or kind) and a reason. Acceptance requires every path allowed and matching evidence where governed. |
+| create({kind, inputs}) | An array of path and content records. Markdown is an optional template for docs and volt. A numeric invoice requires the invoice workflow. |
+| test({candidate, stage}) | A nonempty array of name, pass and finding records. Candidate contains id, tree and changes. Stages are test, submit, approve and publish. The default requires a heading and excludes FAIL in every file. |
+
+The pinned label combines task name and revision with a digest of repository instance, target main, policy and provider versions. The API requires that exact candidate on approve and publish in addition to the root precondition. New edits invalidate prior votes. A failed hook leaves no new evidence. Only the last passing findings are shown. Self-review and duplicate votes are denied. Failed or timed-out checks never advance the requested transition.
 
 ## Publication and limits
 
@@ -26,4 +36,4 @@ POST JSON to /v1 with repo, key, op, expected (digest on mutations, null at crea
 
 Each roots row is an immutable JSON object with inline blobs, tasks, policy, evidence, audit events and predecessor digest. One conditional SQL insert selects only if the previous digest is still the tip. The primary key also excludes duplicate sequence numbers. No new main content becomes visible separately from its evidence. A failed operation does not insert a row. A transport timeout can leave the outcome unknown. Inspect status and changes before retrying. This design serializes unrelated writes and copies the full snapshot on each transition. It limits each text to 8192 UTF-16 units and the snapshot to under 180000. D1 uses schema.sql as the first migration and core.mjs as the Worker module with binding DB.
 
-The demo lacks encryption, tamper-proof history, confidential metadata isolation, real team administration, delegation, configurable policy files, personal volts, stacks, multiple environments, offline sync, binary files, deletion/rename of individual files, automated resolution, external hook runners, sessions and export. Personal volt versus admin policy remains unresolved. Directory grants are fixed. Provider changes require a fresh lab repository. GitHub, Drive and production hosting adapters are deferred. Never store real company records.
+The demo lacks encryption, tamper-proof history, confidential metadata isolation, general team administration, delegation, configurable policy files, personal volts, stacks, multiple environments, offline sync, binary files, deletion/rename of individual files, automated resolution, external hook runners, sessions and export. Personal volt versus admin policy remains unresolved. Directory grants and initial teams are fixed. Provider changes require a fresh lab repository. GitHub, Drive and production hosting adapters are deferred. Never store real company records.

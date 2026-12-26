@@ -64,7 +64,8 @@ async function call(c, op, data = {}) {
   return result;
 }
 async function run() {
-  const [op, a, b, d] = process.argv.slice(2).filter((x) => x !== "--json");
+  const [op, raw, b, d] = process.argv.slice(2).filter((x) => x !== "--json");
+  const a = ["approve", "publish"].includes(op) ? raw?.split("@")[0] : raw;
   if (!op || op === "--help")
     return {
       commands: [
@@ -78,6 +79,10 @@ async function run() {
         "save",
         "abandon",
         "changes TASK",
+        "new TASK invoice NUMBER",
+        "inbox",
+        "review TASK",
+        "team remove TEAM MEMBER",
         "test TASK",
         "submit TASK",
         "approve TASK",
@@ -134,7 +139,11 @@ async function run() {
     renameSync(work, work + "." + crypto.randomUUID());
     return { retained: w.file };
   }
-  if (op === "work") {
+  if (op === "new") r = await call(c, "new", { task: a, kind: b, number: d });
+  else if (op === "team") {
+    insist(a === "remove", "team remove TEAM MEMBER");
+    r = await call(c, "team-remove", { team: b, member: d });
+  } else if (op === "work") {
     const details = await call(c, "changes", { task: a });
     insist(
       details.author === details.actor && !details.published,
@@ -176,6 +185,8 @@ async function run() {
         "read",
         "task",
         "changes",
+        "inbox",
+        "review",
         "test",
         "submit",
         "approve",
@@ -188,7 +199,10 @@ async function run() {
     if (op === "cleanup")
       insist(a === c.repo, "specify exact repo for cleanup");
     if (["approve", "publish"].includes(op))
-      insist(c.reviewed === a, "inspect changes first");
+      insist(
+        c.reviewed === a && (raw === a || raw === c.candidate),
+        "inspect changes first",
+      );
     r = await call(
       c,
       op,
@@ -196,14 +210,15 @@ async function run() {
         ? { path: a, task: b }
         : op === "revoke"
           ? { member: a }
-          : { task: a },
+          : { task: a, candidate: c.candidate },
     );
   }
   if (r.root)
     write(conf, {
       ...c,
       root: r.root,
-      reviewed: op === "changes" ? a : undefined,
+      reviewed: ["changes", "review"].includes(op) ? a : undefined,
+      candidate: r.candidate,
     });
   return r;
 }

@@ -153,6 +153,42 @@ async function suite(mode) {
       "one CAS winner, stale loser, conflict, fresh client read main=1",
     );
     await cmd("alex", "status");
+    if (mode !== "live") {
+      await cmd("alex", "task", "billing");
+      await cmd("alex", "new", "billing", "invoice", "1042");
+      await cmd("alex", "test", "billing");
+      assert.deepEqual((await cmd("cam", "inbox")).requests, []);
+      await cmd("alex", "submit", "billing");
+      const [{ candidate }] = (await cmd("cam", "inbox")).requests;
+      for (const name of ["cam", "dan"]) {
+        const report = await cmd(name, "review", "billing");
+        assert.equal(report.candidate, candidate);
+        assert.deepEqual(report.rules.teams, ["leadership"]);
+        assert.equal(report.findings[0].pass, true);
+        await cmd(name, "approve", candidate);
+      }
+      await inspect("alex", "billing");
+      await cmd("alex", "publish", candidate);
+      assert.equal(
+        (await cmd("alex", "read", "finance/invoices/1042.md")).content,
+        "# Invoice 1042\n",
+      );
+      await cmd("owner", "status");
+      await cmd("owner", "team", "remove", "leadership", "dan");
+      await cmd("alex", "status");
+      await cmd("alex", "task", "mixed");
+      await cmd("alex", "new", "mixed", "invoice", "1043");
+      await edit("alex", "mixed", "docs/y.md", "# mixed");
+      await prepare("alex", "mixed");
+      await inspect("alex", "mixed");
+      await fail(/including directory teams/, "alex", "publish", "mixed");
+      await fail(/file missing/, "guest", "read", "docs/y.md");
+      await fail(/file missing/, "guest", "read", "finance/invoices/1043.md");
+      console.log(
+        mode,
+        "exact invoice approvals passed, absent Leadership blocked entire mixed publish",
+      );
+    }
     await cmd("alex", "task", "c");
     await edit("alex", "c", "volt/pay.md", "# synthetic");
     await fail(/task unavailable/, "guest", "changes", "c");
@@ -173,7 +209,7 @@ async function suite(mode) {
     assert.equal((await inspect("alex", "c")).checked, false);
     await fail(/fresh test/, "alex", "publish", "c");
     await fail(/forbidden/, "dan", "status");
-    assert.equal((await cmd("owner", "status")).main, 1);
+    assert.equal((await cmd("owner", "status")).main, mode === "live" ? 1 : 2);
     console.log(
       mode,
       "volt denied, revocation invalidated evidence, no partial publish",

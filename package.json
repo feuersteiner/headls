@@ -1,6 +1,6 @@
 {
   "name": "headls-lab",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,7 +10,7 @@
     "headls": "cli.mjs"
   },
   "scripts": {
-    "test": "node test/accept.mjs",
+    "test": "node test/governance.mjs && node test/accept.mjs",
     "model": "bash model/check.sh",
     "build": "node --check cli.mjs && node --check server.mjs && node --check core.mjs"
   }

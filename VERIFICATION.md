@@ -72,3 +72,41 @@ http cleanup verified
 ## Hosted boundary
 
 Sites reported a successful owner-private deployment at https://headls-lab.feuersteiner.chatgpt.site and confirmed DB has the roots table. The embedded browser test script passed against the local handler. The Cloud network policy refused the hosted HTTPS tunnel before authentication. That refusal does not establish access control or live behavior. Hosted CLI access, gateway rejection, D1 persistence and the live race remain unverified. Run `node test/accept.mjs live` from an authorized network with the service token configured as described in README.md.
+
+## Version 0.2 finalization
+
+Packed and installed headls-lab-0.2.0.tgz. Ran npm test with HEADLS_BIN pointing at the new installed CLI. The direct hook tests use an in-memory SQLite database. The acceptance suite uses separate CLI processes and disk-backed SQLite with and without an HTTP server. The revised finance walkthrough also published invoice 1042, read it back as a guest and removed the test repo. The earlier Markdown walkthrough passed with the 0.2 client against a locally started copy of the archived 0.1 server. Neither result verifies the hosted gateway. The live test targets only the original API subset.
+
+```text
+Created smoke-REDACTED
+Checked and submitted docs/hello.md
+Approved by cam
+Approved by dan
+One publish accepted · stale publish rejected
+Fresh guest read verified
+Removed synthetic repository
+governance passed: atomic plans, creation evidence, versions, timeout, failed checks and in-flight membership removal
+local starting
+local created demo-REDACTED
+local stale draft preserved
+local checks, role separation, duplicate and insufficient reviews refused
+local one CAS winner, stale loser, conflict, fresh client read main=1
+local exact invoice approvals passed, absent Leadership blocked entire mixed publish
+local volt denied, revocation invalidated evidence, no partial publish
+missing structure/create/test providers refused
+local cleanup verified
+http://127.0.0.1:33071
+http starting
+http created demo-REDACTED
+http stale draft preserved
+http checks, role separation, duplicate and insufficient reviews refused
+http one CAS winner, stale loser, conflict, fresh client read main=1
+http exact invoice approvals passed, absent Leadership blocked entire mixed publish
+http volt denied, revocation invalidated evidence, no partial publish
+http forged identity and unauthorized cleanup refused
+http cleanup verified
+```
+
+TLC was rerun without changing the abstraction. The same successful counts and both expected mutant counterexamples were observed. Hook execution, team composition, invoice identity and mixed-directory enforcement are tested in JavaScript only. They are outside this model.
+
+The Site remains owner-private at version 0.1. Its configured deployment branch is main. No further push or deployment was made during finalization. The Cloud instance needs the pending grant for headls-lab.feuersteiner.chatgpt.site applied before another hosted CLI attempt.
