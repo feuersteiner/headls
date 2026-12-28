@@ -59,6 +59,12 @@ flowchart TB
 
 ### People, agents and teams
 
+A **person** can act directly or delegate work to agents. People can receive access individually or through team membership.
+
+An **agent** acts on behalf of a person. Each action identifies both the agent and the person it represents. By default, the agent inherits that person’s permissions. Restrictions on the agent or the task can narrow those permissions.
+
+A **team** groups people who share access to resources. For example, the finance team can own the payroll directory while a separate grant lets the CEO read it without joining the team.
+
 ### Permissions and inheritance
 
 ### Administration and revocation
