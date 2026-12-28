@@ -8,7 +8,7 @@ Coding agents took off because software engineers had already built the factory.
 
 ### Batteries and a cold fusion reactor included
 
-Whatever agents, harnesses and workflows you choose, headls provides the building blocks, guardrails and system of record to build your company loop without descending into connector hell or paying for every seat in every tool until the end of time.
+Whatever agents, harnesses and workflows you choose, headls provides the building blocks and guardrails to build your company loop without descending into connector hell or paying for every seat in every tool until the end of time.
 
 ### Human-led and agent-native
 
@@ -144,6 +144,8 @@ An `organization` is a directory of files. Its `origin` can be local or remote.
 - With a local `origin`, **headls** reads and writes files directly.
 - With a remote `origin`, **headls** reads and writes the same files through an HTTP API.
 
+The HTTP protocol is open. Lastware sells a server that implements it and supports tokens.
+
 By default, **headls** syncs changes in both directions in the background.
 If the remote becomes unreachable, unsynced changes stay on the device.
 When the connection returns, **headls** rechecks permissions before resuming sync.
@@ -158,36 +160,42 @@ People and agents use `headls <entity> <verb> [arguments] [flags]`.
 All entities use the same verbs for the operations they support.
 Use `add` to create, `list` to browse, `show` to inspect, `update` to edit and `remove` to delete.
 
-**Tasks**
+Use `--help` at any level and `--json` for machine-readable output.
+**headls** writes results to `stdout` and errors to `stderr`.
+It exits with `0` on success, `1` on failure and `2` for invalid arguments.
+
+### Tasks
 
 - `headls task add "Accept euros" --owner alex --reviewer sam --test euro-checkout` returns the new task ID.
 - `headls task list` shows the tasks the caller can see.
 - `headls task show 42` shows the owner, changes, checks and reviewers for task `42`.
 - `headls task close 42` closes the task without merging.
 
-**Changes**
+### Changes
 
 For `headls change add`, give the title followed by one or more file paths.
 
 - `headls change add "Show euro prices" checkout.ts prices.ts --task 42` adds both files to the change on task `42`.
 - `headls change add "Fix a typo" faq.md --direct` saves only the edits to `faq.md`.
 
-**Reviewers**
+### Reviewers
 
 - `headls reviewer add lee --task 42` adds Lee as another reviewer.
 
-**Checks**
+### Checks
 
 - `headls check run --task 42` runs the applicable checks on demand.
 
-**Reviews**
+### Reviews
 
 - `headls review request 42` requests review once all checks pass.
 - `headls review approve 42` approves the task.
 - `headls review reject 42` returns it for revision.
 
-Use `--help` at any level and `--json` for machine-readable output.
-**headls** writes results to `stdout` and errors to `stderr`.
-It exits with `0` on success, `1` on failure and `2` for invalid arguments.
+## Deferred to the System of Record package
 
-## Communication: channels and direct messages
+- **Files as a database.** **headls** versions a customer list as a file.
+  The System of Record package will let people and agents query and update individual customer records.
+- **Communication** will cover public and private channels under the same grants as files.
+  Private channels can include teams or custom groups.
+  Direct messages stay private to the two participants.
