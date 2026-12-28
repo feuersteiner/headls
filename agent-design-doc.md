@@ -114,15 +114,12 @@ Reviewers can assess both tasks in parallel, but the billing task merges first.
 
 ## Workflow
 
-### Task lifecycle
-
-### Collaboration, comments and locks
-
-### Review and approval
-
-### Integration and conflict resolution
-
-### History and recovery
+1. The **creator** assigns the `task`, names the **reviewers** and sets `acceptance tests`.
+2. The **task owner** or their **agent** edits the files and resolves conflicts.
+3. **headls** records each `change` only after the required `checks` pass.
+4. The **task owner** requests `review` once the `task` passes all applicable `checks`.
+5. **Reviewers** approve the `task` or send it back to step 2.
+6. **headls** merges approved `tasks` in dependency order and skips closed ones.
 
 ## Automation
 
