@@ -67,6 +67,19 @@ A **team** groups people who share access to resources. For example, the finance
 
 ### Permissions and inheritance
 
+A **grant** gives a person or team access to files or directories.
+
+- `path` uses a glob pattern to match files or directories.
+- `access` sets what the person or team can do.
+  `read` lets them view content. `write` lets them create, edit and delete it.
+- `scope` always includes the matched path. `self` covers only that path.
+  `direct-children` adds its immediate children. `all-descendants` extends access to every depth.
+- `include-hidden` defaults to `false`. Set it to `true` to include hidden descendants within scope.
+
+A `read` grant on `finance` with `all-descendants` covers `finance/reports/annual.md`.
+If `finance/payroll` is hidden, the grant skips that directory and its contents
+unless `include-hidden` is `true`.
+
 ### Administration and revocation
 
 ## Tasks and changes
