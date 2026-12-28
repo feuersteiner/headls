@@ -101,7 +101,9 @@ A **task** describes the work, who owns it, who reviews it and which tests it mu
 A task can hold several changes. They stay separate until the task merges.
 Meanwhile, headls keeps the task up to date as the organization accepts other changes.
 
-A **change** groups edits into one history entry and identifies the person or agent behind them.
+A **change** groups edits into a single history entry.
+It has a title, a list of files and the identity of the person or agent behind it.
+Only edits to the selected files go into the change. Other edits stay pending.
 All applicable checks must pass before headls records it.
 
 People and agents with `read` and `write` access can record low-impact changes without a task.
@@ -150,12 +152,42 @@ The remote `origin` has the ultimate authority.
 
 ## CLI
 
-### Command conventions
+People and agents use `headls <entity> <verb> [arguments] [flags]`.
+**headls** checks the caller’s permissions on every request.
 
-### Command reference
+All entities use the same verbs for the operations they support.
+Use `add` to create, `list` to browse, `show` to inspect, `update` to edit and `remove` to delete.
 
-### Output, errors and exit codes
+**Tasks**
 
-## Communication (WIP)
+- `headls task add "Accept euros" --owner alex --reviewer sam --test euro-checkout` returns the new task ID.
+- `headls task list` shows the tasks the caller can see.
+- `headls task show 42` shows the owner, changes, checks and reviewers for task `42`.
+- `headls task close 42` closes the task without merging.
 
-### Channels and direct messages
+**Changes**
+
+For `headls change add`, give the title followed by one or more file paths.
+
+- `headls change add "Show euro prices" checkout.ts prices.ts --task 42` adds both files to the change on task `42`.
+- `headls change add "Fix a typo" faq.md --direct` saves only the edits to `faq.md`.
+
+**Reviewers**
+
+- `headls reviewer add lee --task 42` adds Lee as another reviewer.
+
+**Checks**
+
+- `headls check run --task 42` runs the applicable checks on demand.
+
+**Reviews**
+
+- `headls review request 42` requests review once all checks pass.
+- `headls review approve 42` approves the task.
+- `headls review reject 42` returns it for revision.
+
+Use `--help` at any level and `--json` for machine-readable output.
+**headls** writes results to `stdout` and errors to `stderr`.
+It exits with `0` on success, `1` on failure and `2` for invalid arguments.
+
+## Communication: channels and direct messages
