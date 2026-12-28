@@ -20,9 +20,40 @@ Refine how your company operates while headls manages the loop for you, from tas
 
 ## Domain model
 
-### Entities and relationships
+```mermaid
+flowchart TB
+    subgraph org["🏢 Organization"]
+        direction TB
+        owner["👤 Owner"]
+        member["👤 Team member"]
+        iam["🛡️ IAM"]
 
-<!-- Mermaid diagram -->
+        owner -->|Edits| iam
+        owner -->|Delegated work| ownerAgents["🤖 Owner’s agents"]
+        member -->|Delegated work| memberAgents["🤖 Member’s agents"]
+        member -->|Edits| iam
+        ownerAgents & memberAgents -->|Agent edits| iam
+
+        iam -->|Authorized edits| hooks["⚙️ Hooks"]
+        hooks -->|Validated edits| change["📝 Change"]
+        change -->|Author and diff| history["🕒 History"]
+        change -->|Direct change| files["📁 Files"]
+        change -->|Task change| task["📋 Task"]
+        task -->|Merged changes| files
+        task -->|Review request| review["💬 Review"]
+        review -->|Decision| task
+    end
+
+    style org fill:transparent,stroke:#8495ad,stroke-dasharray:6 4
+    classDef human fill:#e7f2fe,stroke:#1d66aa,color:#163e68
+    classDef agent fill:#fff3e5,stroke:#b85b13,color:#733800
+    classDef resource fill:#edf3f8,stroke:#657b96,color:#253d57
+    classDef control fill:#f3edff,stroke:#7154ad,color:#422381
+    class owner,member human
+    class ownerAgents,memberAgents agent
+    class iam,hooks control
+    class change,files,task,review,history resource
+```
 
 ## IAM
 
