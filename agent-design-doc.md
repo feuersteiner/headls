@@ -2,6 +2,22 @@
 
 ## Principles
 
+### Company as code
+
+Coding agents took off because software engineers had already built the factory. The rest of the company still runs on scattered documents and institutional knowledge. headls brings that same factory to every department by expressing the company's operating model in text people can read and machines can enforce.
+
+### Batteries and a cold fusion reactor included
+
+Whatever agents, harnesses and workflows you choose, headls provides the building blocks, guardrails and system of record to build your company loop without descending into connector hell or paying for every seat in every tool until the end of time.
+
+### Human-led and agent-native
+
+Scale AI in a zero-trust environment you can trust. People define the boundaries of autonomy, agents operate within them, and every action is authorized, attributable and recoverable.
+
+### Tinker with the engine as it runs
+
+Refine how your company operates while headls manages the loop for you, from task coordination and workflow automation to continuous integration and review, leaving you free to exercise judgment and taste.
+
 ## Domain model
 
 ### Entities and relationships
