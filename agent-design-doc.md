@@ -123,9 +123,17 @@ Reviewers can assess both tasks in parallel, but the billing task merges first.
 
 ## Automation
 
-### Creator, organizer and test hooks
+Directories inherit `hooks` from their parents. **headls** runs the applicable hooks in order.
 
-### Inheritance and execution order
+1. The `creator` hook creates new files from the required `recipe`.
+2. The `organizer` hook rejects structural violations and suggests fixes for the **author**.
+3. The `test` hooks check organization rules, directory rules and `task` acceptance criteria.
+
+When a directory requires a `recipe`, **headls** rejects manual creation and moves into that directory.
+Local tests add to inherited tests. Expensive tests can run on demand.
+
+**headls** stops at the first failure and leaves edits unrecorded.
+All applicable tests must pass before **headls** records a `change` or accepts a `review` request.
 
 ## Storage
 
