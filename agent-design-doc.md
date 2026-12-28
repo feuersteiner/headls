@@ -137,11 +137,16 @@ All applicable tests must pass before **headls** records a `change` or accepts a
 
 ## Storage
 
-### Local files
+An `organization` is a directory of files. Its `origin` can be local or remote.
 
-### Remote HTTP interface
+- With a local `origin`, **headls** reads and writes files directly.
+- With a remote `origin`, **headls** reads and writes the same files through an HTTP API.
 
-### Synchronization
+By default, **headls** syncs changes in both directions in the background.
+If the remote becomes unreachable, unsynced changes stay on the device.
+When the connection returns, **headls** rechecks permissions before resuming sync.
+
+The remote `origin` has the ultimate authority.
 
 ## CLI
 
