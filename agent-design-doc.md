@@ -97,9 +97,20 @@ It purges local copies only after confirming that authorized members can recover
 
 ## Tasks and changes
 
-### Direct changes and task thresholds
+A **task** describes the work, who owns it, who reviews it and which tests it must pass.
+A task can hold several changes. They stay separate until the task merges.
+Meanwhile, headls keeps the task up to date as the organization accepts other changes.
 
-### Tasks, subtasks and stacks
+A **change** groups edits into one history entry and identifies the person or agent behind them.
+All applicable checks must pass before headls records it.
+
+People and agents with `read` and `write` access can record low-impact changes without a task.
+An `admin` sets the threshold. AI assesses related edits together, including their effects on other files.
+If the combined impact reaches the threshold or remains uncertain, headls requires a task.
+
+When one task depends on another, the two form a **stack**.
+For example, billing must support euros before the store can accept them.
+Reviewers can assess both tasks in parallel, but the billing task merges first.
 
 ## Workflow
 
