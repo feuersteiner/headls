@@ -71,16 +71,29 @@ A **grant** gives a person or team access to files or directories.
 
 - `path` uses a glob pattern to match files or directories.
 - `access` sets what the person or team can do.
-  `read` lets them view content. `write` lets them create, edit and delete it.
+  - `read` lets them view content.
+  - `write` lets them create, edit and delete content.
+  - `admin` lets them manage permissions and rules within the grant’s scope.
+  - `owner` is `admin` access to the organization’s root directory.
 - `scope` always includes the matched path. `self` covers only that path.
   `direct-children` adds its immediate children. `all-descendants` extends access to every depth.
 - `include-hidden` defaults to `false`. Set it to `true` to include hidden descendants within scope.
+
+An organization is the repository’s root directory. Its creator gets `owner` access.
+An `admin` grant on `finance` gives no authority over `sales`.
 
 A `read` grant on `finance` with `all-descendants` covers `finance/reports/annual.md`.
 If `finance/payroll` is hidden, the grant skips that directory and its contents
 unless `include-hidden` is `true`.
 
-### Administration and revocation
+### Revocation
+
+When a person loses access, their agents lose it immediately, even during an active task.
+Each local headls instance verifies the revocation and checks which permissions remain.
+It blocks access to content the person can no longer read.
+
+headls isolates unsynced edits from the person and their agents, even if the device is offline.
+It purges local copies only after confirming that authorized members can recover the work elsewhere.
 
 ## Tasks and changes
 

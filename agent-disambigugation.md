@@ -23,7 +23,12 @@
 21. **Organizer hook**. Reject structural violations and suggest fixes. Leave edits to the author because structural changes can affect permissions and cross-file references.
 22. **Hook order**. Run the creator when creating files, validate structure with the organizer, verify all applicable tests, then record the change. Stop at the first failing stage to avoid unnecessary work.
 
+## Administration
+
+The organization is the repository’s root directory, so the same grant model applies at every level.
+An `admin` manages permissions and rules within the grant’s scope.
+The organization’s creator gets `owner` access, which makes them the root directory’s `admin`.
+
 ## Open questions
 
-- Who is the organization administrator?
 - How do administrators define rules?
