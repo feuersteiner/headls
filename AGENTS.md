@@ -15,3 +15,8 @@ Follow the numbered files in order within each version. Wait for approval before
    Then write the revised design together.
 4. `4-milestones.md` turns the approved design into an implementation plan.
 5. `5-verdict.md` records the user’s decision to proceed or start another iteration.
+
+## Open Questions
+
+When you ask about open questions, and give 3 options to help the master choose from, you should try to give each option a bit of pseudocode to help them choose with better information.
+It can be just an inline json, yaml, or bash cmd.
