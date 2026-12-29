@@ -1,0 +1,107 @@
+{
+  "Company as code": {
+    "general": {
+      "scope": "writing or editing business rules in plain text",
+      "question": "Can a team define how it works in plain text?",
+      "0": "Changing a business rule requires a developer or an unwritten agreement.",
+      "1": "The team can read and change the rule in a shared text file."
+    },
+    "subquestions": {
+      "enforcement": {
+        "scope": "applying written rules to validate work",
+        "question": "Does headls enforce the rule people read?",
+        "0": "People must remember the rule or maintain a separate implementation.",
+        "1": "Headls checks work against the written rule itself."
+      }
+    }
+  },
+  "Batteries and a cold fusion reactor included": {
+    "general": {
+      "scope": "building workflows out of provided steps",
+      "question": "Can teams build a workflow from the parts headls provides?",
+      "0": "Each workflow needs custom machinery to run steps or enforce safeguards.",
+      "1": "Teams combine built-in tasks, checks and approvals to run the workflow."
+    },
+    "subquestions": {
+      "tool_choice": {
+        "scope": "support for particular agents or harnesses",
+        "question": "Can a team swap agents or harnesses without rebuilding the workflow?",
+        "0": "The workflow depends on one tool.",
+        "1": "Different tools can use the same operations and safeguards."
+      },
+      "system_of_record": {
+        "scope": "record types or how folder rules control file creation and validation",
+        "question": "Could the System of Record package build a flexible database on these primitives?",
+        "context": "System of Record is a planned package that lets people and agents query and update individual records in versioned files. For example, a customers/ folder could define a collection. Its rules specify who can create a customer, which recipe to use and which fields are required. The creator fills in the record from the recipe. The organizer checks its location and structure. Inherited and local checks reject invalid data before headls records the change. A manual write or move cannot bypass the recipe. An invoices/ folder could use different fields and rules with the same primitives. Judge whether this design allows that package to be built later.",
+        "0": "The design hardcodes record types, prevents folder-specific creation rules or lets writes bypass required checks.",
+        "1": "A package can define new record types through folders, recipes and rules, then query and update records under the same permissions and checks."
+      }
+    }
+  },
+  "Human-led and agent-native": {
+    "general": {
+      "scope": "how much authority people delegate to agents",
+      "question": "Can people decide what agents may do independently?",
+      "0": "Agents have unrestricted authority or need a person for every step.",
+      "1": "People set limits and agents act independently within them."
+    },
+    "subquestions": {
+      "authorization": {
+        "scope": "per-action checks of the caller's current permissions",
+        "question": "Does each action respect current permissions?",
+        "0": "An action can proceed on stale or unchecked authority.",
+        "1": "Headls blocks each action outside the caller's current permissions."
+      },
+      "attribution": {
+        "scope": "logging the identities behind agent actions",
+        "question": "Can a reviewer trace an action to the agent and the person behind it?",
+        "0": "The record loses one or both identities.",
+        "1": "The record identifies both the agent and the person who delegated the work."
+      },
+      "recovery": {
+        "scope": "undoing changes or restoring data",
+        "question": "Can people undo a bad change?",
+        "0": "The previous state is lost.",
+        "1": "People can restore the affected work."
+      }
+    }
+  },
+  "Tinker with the engine as it runs": {
+    "general": {
+      "scope": "revising a workflow while tasks are in progress",
+      "question": "Can teams change the process while work continues?",
+      "0": "A rule change forces active work to stop or restart.",
+      "1": "Teams can change rules without interrupting active work."
+    },
+    "subquestions": {
+      "automation": {
+        "scope": "automating routine workflow steps such as checks and reviews",
+        "question": "Who keeps routine work moving?",
+        "0": "People chase dependencies, run checks or route reviews by hand.",
+        "1": "Headls handles routine steps and leaves judgment calls to people."
+      }
+    }
+  },
+  "We are and will stay out of the way": {
+    "general": {
+      "scope": "reusing the same operations across different workflows",
+      "question": "Can the same few primitives support different ways of working?",
+      "0": "Each variation needs a new concept or a special command.",
+      "1": "Teams combine the same operations to handle different workflows."
+    },
+    "subquestions": {
+      "conventions": {
+        "scope": "configuration defaults or required user settings",
+        "question": "Do people only have to choose what matters to the work?",
+        "0": "Routine actions require repeated configuration or technical decisions.",
+        "1": "Conventions supply predictable values and people choose the exceptions."
+      },
+      "naming": {
+        "scope": "naming user-facing concepts or commands",
+        "question": "Would the people doing the work understand the names?",
+        "0": "Names expose technical details that users must translate.",
+        "1": "Names match the words people use for the work."
+      }
+    }
+  }
+}
