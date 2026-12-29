@@ -18,6 +18,11 @@ Scale AI in a zero-trust environment you can trust. People define the boundaries
 
 Refine how your company operates while headls manages the loop for you, from task coordination and workflow automation to continuous integration and review, leaving you free to exercise judgment and taste.
 
+### We are and will stay out of the way
+
+headls should give people the greatest possible freedom with the fewest possible primitives.
+We will keep simplifying how they fit together until people only have to make choices that matter to the work.
+
 ## Domain model
 
 ```mermaid
