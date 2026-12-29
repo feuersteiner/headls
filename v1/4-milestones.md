@@ -2,19 +2,19 @@
 
 ## Before implementation
 
-Start with [how admins define rules](agent-disambigugation.md#open-questions).
+Start with [how admins define rules](2-open-questions.md#open-questions).
 Should all rules live in one file at the root, or can directories add their own?
 
 ### 1. Design the configuration files
 
 Decide where configuration files live, which format they use and who can edit them.
 Decide which rules a directory can override and how headls reports invalid configuration.
-Show one valid example and one invalid override using [finance and payroll](agent-design-doc.md#permissions-and-inheritance).
+Show one valid example and one invalid override using [finance and payroll](3-new-design.md#permissions-and-inheritance).
 Decide which rules govern a change to the configuration itself.
 
 ### 2. Define how hooks run
 
-For each [hook](agent-design-doc.md#automation), specify what triggers it, what it receives and what it returns.
+For each [hook](3-new-design.md#automation), specify what triggers it, what it receives and what it returns.
 Define whose permissions it uses, how it runs in isolation and what happens on timeout or failure.
 
 - `creator` runs the required recipe. Moving a file into the directory cannot bypass it.
@@ -36,10 +36,10 @@ Save any sequence that breaks a rule and turn it into a regression test.
 
 ## Implementation
 
-Test each implementation milestone through the [CLI](agent-design-doc.md#cli) with plain text and `--json`.
+Test each implementation milestone through the [CLI](3-new-design.md#cli) with plain text and `--json`.
 Check the output, error messages and exit codes.
 
-The [System of Record package](agent-design-doc.md#deferred-to-the-system-of-record-package) will cover database operations on files and communication.
+The [System of Record package](3-new-design.md#deferred-to-the-system-of-record-package) will cover database operations on files and communication.
 
 ### 1. Save a change locally
 
@@ -88,7 +88,7 @@ Close the middle task in a three-task stack. The last task should now depend on 
 
 ### 8. Sync with a remote origin
 
-Sync two devices in both directions over the [open HTTP protocol](agent-design-doc.md#storage).
+Sync two devices in both directions over the [open HTTP protocol](3-new-design.md#storage).
 Edit a file offline. On reconnect, check permissions before resuming background sync.
 Verify that both devices agree with the remote origin.
 
