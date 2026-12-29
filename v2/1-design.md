@@ -73,12 +73,13 @@ A **team** groups people who share access to resources. For example, the finance
 ### Permissions and inheritance
 
 A **grant** gives a person or team access to files or directories.
+Use a person’s ID directly (`sam`) and prefix team IDs with `team/` (`team/engineering`).
 
 - `path` uses a glob pattern to match files or directories.
 - `access` sets what the person or team can do.
   - `read` lets them view content.
-  - `write` lets them create, edit and delete content.
-  - `admin` lets them manage permissions and rules within the grant’s scope.
+  - `write` includes `read` and lets them create, edit and delete content.
+  - `admin` includes `write` and lets them manage permissions and rules within the grant’s scope.
   - `owner` is `admin` access to the organization’s root directory.
 - `scope` always includes the matched path. `self` covers only that path.
   `direct-children` adds its immediate children. `all-descendants` extends access to every depth.
@@ -111,7 +112,7 @@ It has a title, a list of files and the identity of the person or agent behind i
 Only edits to the selected files go into the change. Other edits stay pending.
 All applicable checks must pass before headls records it.
 
-People and agents with `read` and `write` access can record low-impact changes without a task.
+People and agents with `write` access can record low-impact changes without a task.
 An `admin` sets the threshold. AI assesses related edits together, including their effects on other files.
 If the combined impact reaches the threshold or remains uncertain, headls requires a task.
 
