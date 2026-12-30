@@ -200,8 +200,13 @@ It exits with `0` on success, `1` on failure and `2` for invalid arguments.
 
 ### Packages and scripts
 
-- `headls install` installs all tools listed in the root `.config.headls`.
-- `headls install agentests` installs Agentests and adds it to the tool list.
+Run either form of `headls install` from any directory in the project.
+headls keeps Bun’s generated files inside `.headls/`.
+
+- Anyone can run `headls install` to install all tools listed in the root `.config.headls`.
+  The tool list stays unchanged.
+- `headls install <package>` installs a package and adds it to the root `.config.headls`.
+  Adding a new tool requires admin access at the root. For example, `headls install agentests` adds Agentests.
 - `headls uninstall agentests` uninstalls Agentests and removes it from the list.
 - `headls run check-copy` runs the `check-copy` script defined in `.config.headls`.
 
