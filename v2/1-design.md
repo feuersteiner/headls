@@ -218,7 +218,13 @@ headls keeps Bun’s generated files inside `.headls/`.
 
 ### Tasks
 
-- `headls task add "Accept euros" --owner alex --reviewer sam --test euro-checkout` returns the new task ID.
+- `headls task add "Accept euros"` creates a task and returns its ID. Only the title is required.
+  The creator owns the task by default. Use `--owner alex` to assign it to Alex.
+  headls converts the title to kebab-case, giving `accept-euros`. Only if that ID is taken
+  does headls append a random number, such as `accept-euros-734`, to find an available ID.
+  To choose the ID, run `headls task add "Accept euros" --id 42`.
+  Use `--reviewer sam` and `--test euro-checkout` to add a reviewer and an acceptance test.
+  headls still enforces the rules of every directory the task touches.
 - `headls task list` shows the tasks the caller can see.
 - `headls task show 42` shows the owner, changes, checks and reviewers for task `42`.
 - `headls task close 42` closes the task without merging.
