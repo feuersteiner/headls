@@ -7,14 +7,13 @@ export interface Task {
   readonly creatorId: string;
   readonly ownerId: string;
   readonly reviewerIds: string[];
-  readonly acceptanceTests: string[];
   readonly changeIds: string[];
   readonly status: TaskStatus;
 }
 
 /**
  * Tasks start in `todo` with no changes. The authenticated creator owns the task
- * by default. Reviewers and acceptance tests default to empty lists.
+ * by default. The reviewer list defaults to empty.
  * Explicit IDs must be unique. For omitted IDs, use the kebab-case title and
  * append a random number only on collision until the ID is unique.
  */
@@ -24,7 +23,6 @@ export interface AddTaskInput {
   readonly description?: string;
   readonly ownerId?: string;
   readonly reviewerIds?: string[];
-  readonly tests?: string[];
 }
 
 export type TaskEvent =

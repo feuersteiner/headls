@@ -19,7 +19,7 @@ export interface Review {
   readonly reviewerIds: string[];
   readonly responses: ReviewResponse[];
   readonly pendingReviewerIds: string[];
-  /** Directories that defined removed required tests and still need admin approval. */
+  /** Directories that defined removed required checks and still need admin approval. */
   readonly pendingAdminPaths: string[];
 }
 
@@ -27,7 +27,7 @@ export interface Review {
  * All review operations are bound to the current caller. Only the owner can
  * move a task from doing to review after all applicable checks pass.
  * Task reviewers add to inherited requirements.
- * Removing a required test waives only that test for this task alone.
+ * Removing a required check waives only that check for this task alone.
  */
 export type RequestReview = (taskId: string) => Promise<Review>;
 
@@ -47,6 +47,6 @@ export type RejectReview = (reviewId: string) => Promise<Review>;
 /**
  * True only in review with all current checks passing and all required approvals,
  * including approval from a current admin of each directory that defined
- * a removed required test.
+ * a removed required check.
  */
 export type CanCompleteTask = (taskId: string) => Promise<boolean>;

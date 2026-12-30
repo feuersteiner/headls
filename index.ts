@@ -7,6 +7,7 @@ export type {
   Hunk,
   ListChanges,
 } from "./src/changes/index.ts";
+export type { Check, CheckResult, RunChecks } from "./src/checks/index.ts";
 export type {
   Access,
   AccessPolicy,

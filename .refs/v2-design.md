@@ -30,7 +30,7 @@ Remote collaboration and sync, direct changes, AI impact assessment and stacked 
 
 Publish the headls primitives on npm. The CLI imports them to manage tasks, changes and reviews.
 The primitives check permissions on every action and enforce the rules in `.config.headls`.
-They block changes that fail required tests and merges that lack required approvals.
+They block changes that fail required checks and prevent task completion without the required approvals.
 A future server can import the same primitives without running the CLI.
 
 ## Domain model
@@ -49,8 +49,8 @@ flowchart TB
         member -->|Edits| iam
         ownerAgents & memberAgents -->|Use the delegating person’s identity| iam
 
-        iam -->|Authorized edits| hooks["⚙️ Hooks"]
-        hooks -->|Validated edits| change["📝 Change"]
+        iam -->|Authorized edits| checks["⚙️ Checks"]
+        checks -->|Validated edits| change["📝 Change"]
         change -->|Author and diff| history["🕒 History"]
         change -->|Direct change| files["📁 Files"]
         change -->|Task change| task["📋 Task"]
@@ -66,7 +66,7 @@ flowchart TB
     classDef control fill:#f3edff,stroke:#7154ad,color:#422381
     class owner,member human
     class ownerAgents,memberAgents agent
-    class iam,hooks control
+    class iam,checks control
     class change,files,task,review,history resource
 ```
 
@@ -112,7 +112,7 @@ An `admin` grant on `finance` gives no authority over `sales`.
 
 By default, `exclusive` is `false`. A directory adds its own permissions to those it inherits.
 Set `exclusive: true` in the directory’s `.config.headls` to stop inheriting permissions, including `admin`.
-Subdirectories inherit from that directory as usual. Inherited tests and review requirements still apply.
+Subdirectories inherit from that directory as usual. Inherited checks and review requirements still apply.
 
 `finance/payroll/.config.headls`
 
@@ -137,7 +137,7 @@ It purges local copies only after confirming that authorized members can recover
 
 ## Tasks and changes
 
-A **task** describes the work, who owns it, who reviews it and which tests it must pass.
+A **task** describes the work, who owns it and who reviews it.
 A task can hold several changes. They stay separate until the task merges.
 Meanwhile, headls keeps the task up to date as the organization accepts other changes.
 
@@ -158,44 +158,43 @@ Reviewers can assess both tasks in parallel, but the billing task merges first.
 
 ## Workflow
 
-1. The **creator** assigns the `task`, names the **reviewers** and sets `acceptance tests`. New tasks start in `todo`.
+1. The **creator** assigns the `task` and names the **reviewers**. New tasks start in `todo`.
 2. The **task owner** or their **agent** starts work (`doing`), edits the files and resolves conflicts.
 3. **headls** records each `change` only after the required `checks` pass.
 4. The **task owner** requests review once the `task` passes all applicable `checks`, moving it from `doing` to `review`.
 5. **Reviewers** approve the `task` or send it back to `doing`.
-6. **headls** merges approved `tasks` in dependency order and skips closed ones.
+6. **headls** applies approved changes in dependency order and skips closed `tasks`.
 
-Test results and approvals expire only when an edit affects the work under review.
-The task returns to `doing` while headls reruns the required tests and requests a fresh review.
-Once the tests pass and the required reviewers approve, merging moves the task from `review` to `done`.
+Check results and approvals expire only when an edit affects the work under review, its dependencies or the applicable rules.
+The task returns to `doing` while headls reruns the required checks and requests a fresh review.
+Once all required checks pass and approvals are current, headls applies the changes and moves the task from `review` to `done`.
 Unrelated edits leave both results and approvals intact.
 
 Any active task can be `closed` without merging. Both `closed` and `done` are terminal.
 
 ## Automation
 
-Directories inherit `hooks` from their parents. **headls** runs the applicable hooks in order.
+Admins define checks only by listing script names under `checks` in `.config.headls`.
 
-1. The `creator` hook creates new files from the required `recipe`.
-2. The `organizer` hook rejects structural violations and suggests fixes for the **author**.
-3. The `test` hooks check organization rules, directory rules and `task` acceptance criteria.
+```yaml
+checks: [check-copy]
+```
 
-When a directory requires a `recipe`, **headls** rejects manual creation and moves into that directory.
-An admin lists the directory’s test hooks in `.config.headls`.
-The task creator adds acceptance tests specific to the work.
-Both sets of tests add to inherited tests. Expensive tests can run on demand.
+Organization and directory checks accumulate even under `exclusive: true`.
+Checks validate the resulting files and their locations regardless of how they were created, edited or moved.
+Checks can also run on demand.
 
-Tests run in an isolated CI environment and can read every file in the repository.
+Checks run in an isolated CI environment and can read every file in the organization.
 Any edits they make stay in that environment.
 
-**headls** stops at the first failure and leaves edits unrecorded.
-All applicable tests must pass before **headls** records a `change` or accepts a `review` request.
+**headls** runs checks in order. At the first failure, it stops and leaves the edits unrecorded.
+All applicable checks must pass before **headls** records a `change` or accepts a `review` request.
 
-When a task removes a required test, headls automatically requires approval from an admin
+When a task removes a required check, headls automatically requires approval from an admin
 of the directory that defined it. The author can record changes and request review
-without passing that test. All other tests and review requirements still apply.
-headls verifies the reviewer’s admin access and requires their approval before merging the task.
-The test stays in force for other tasks until the removal merges.
+without passing that check. All other checks and review requirements still apply.
+Before completing the task, headls verifies the reviewer’s admin access and requires their approval.
+The check stays in force for other tasks until this task completes.
 
 ### Tools
 
@@ -203,7 +202,7 @@ headls is the project’s package manager. Teams list tools and name scripts in 
 headls uses Bun to resolve and install packages and keeps generated files like `package.json` inside `.headls/`.
 
 For example, an editor can use `headls run check-copy` to check a draft.
-Before recording a change, headls reads the required tests from `.config.headls`.
+Before recording a change, headls reads the `checks` list in each applicable `.config.headls`.
 If the list includes `check-copy`, headls runs that same script and blocks the change until it passes.
 
 ## Storage
@@ -282,8 +281,8 @@ headls keeps Bun’s generated files inside `.headls/`.
   Adding a new tool requires admin access at the root. For example, `headls install agentests` adds Agentests.
 - `headls uninstall <package>` requires admin access at the root.
   For example, `headls uninstall agentests` removes Agentests and its entry in the root `.config.headls`.
-  Scripts and required tests stay in place. If a required test can no longer run,
-  headls blocks changes that depend on it until the test passes.
+  Scripts and required checks stay in place. If a required check can no longer run,
+  headls blocks changes that depend on it until the check passes.
 - `headls run <script>` looks up the script in the root `.config.headls` and runs it
   in the current directory with the caller’s permissions. It forwards any additional arguments to the script.
   For example, `headls run check-copy draft.md` passes `draft.md` to `check-copy`.
@@ -296,13 +295,13 @@ headls keeps Bun’s generated files inside `.headls/`.
   headls converts the title to kebab-case, giving `accept-euros`. Only if that ID is taken
   does headls append a random number, such as `accept-euros-734`, to find an available ID.
   To choose the ID, run `headls task add "Accept euros" --id 42`.
-  Use `--reviewer sam` and `--test euro-checkout` to add a reviewer and an acceptance test.
+  Use `--reviewer sam` to add Sam as a reviewer.
   headls still enforces the rules of every directory the task touches.
 - `headls task list` shows open tasks the caller can see, newest first.
   Use `--mine` to limit the list to tasks the caller owns.
   `--open` includes `todo`, `doing` and `review`, `--closed` shows tasks closed without merging,
   and `--done` shows merged tasks. Combine `--mine` with a status, as in `headls task list --mine --done`.
-- `headls task show <id>` shows the task’s title, status, owner, changes, test results and outstanding approvals.
+- `headls task show <id>` shows the task’s title, status, owner, changes, check results and outstanding approvals.
   For example, `headls task show accept-euros` shows whose approval is still needed.
   headls checks the caller’s current permissions for both plain text and `--json` output.
 - `headls task close 42` closes the task without merging.
@@ -326,7 +325,7 @@ For `headls change add`, give the title followed by one or more file paths.
 
 ### Reviews
 
-- `headls review request 42` requests review once all checks pass.
+- `headls review request 42` requests review once all applicable checks pass.
 - `headls review approve 42` approves the task.
 - `headls review reject 42` returns it for revision.
 

@@ -10,7 +10,7 @@ Ship the local workflow through task review and merge. Remote collaboration come
 - `src/tasks/` manages task ownership and status.
 - `src/changes/` records selected edits and history.
 - `src/reviews/` tracks approvals and decides whether a task can merge.
-- `src/hooks/` runs recipes, structural checks and tests.
+- `src/checks/` runs checks configured in `.config.headls`.
 - `src/storage/` defines the read/write interface and provides the local adapter.
 - `src/cli/` parses commands, calls the public npm primitives and formats results.
 

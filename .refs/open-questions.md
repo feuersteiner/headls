@@ -26,13 +26,10 @@ None for the first release.
 13. **Grant syntax**. Separate `path` (glob), `access`, `scope` and `include-hidden` for clarity. Every scope includes the matched path. Choose `self`, `children` or `tree`. `include-hidden` defaults to `false`.
 14. **Revocation**. Revoke human and agent access immediately. Preserve unfinished work so authorized members can continue.
 15. **Agent permissions**. Agents inherit human permissions by default. Per-agent or per-task restrictions limit access to what the work needs.
-16. **TEST hooks**. All applicable tests accumulate so local rules cannot bypass inherited checks.
-17. **Passing tests**. All applicable tests must pass before recording a `change` or requesting review. Until then, edits remain uncommitted so failing work stays out of history.
-18. **Test timing**. Configure when each test runs so expensive checks can run on demand. All applicable tests must pass on commit.
-19. **Creator hooks**. Files covered by a directory’s creator hook must be created through the designated recipe so manual creation cannot bypass the workflow.
-20. **Moving files**. Reject moves of existing files into directories governed by a mandatory creator hook so moves cannot bypass the required recipe.
-21. **Organizer hook**. Reject structural violations and suggest fixes. Leave edits to the author because structural changes can affect permissions and cross-file references.
-22. **Hook order**. Run the creator when creating files, validate structure with the organizer, verify all applicable tests, then record the change. Stop at the first failing stage to avoid unnecessary work.
+16. **Inherited checks**. Organization and directory checks accumulate even under `exclusive: true`.
+17. **Validation**. Check the resulting files and their locations regardless of how they were created, edited or moved.
+18. **Running checks**. Checks can run on demand. Stop at the first failure and leave edits unrecorded.
+19. **Passing checks**. All applicable checks must pass before recording a `change` or requesting review.
 
 ### Administration
 
@@ -53,11 +50,10 @@ The organization’s creator gets `owner` access, which makes them the root dire
 5. **Primitives**. Give people the greatest possible freedom with the fewest possible primitives. Only ask people to make choices that matter to the work.
 6. **Repository metadata**. Reserve `.headls/` at the repository root for internal use.
 7. **Directory rules**. How do administrators define rules? An admin can write rules in YAML in any directory’s `.config.headls`, including the root.
-8. **Organization files**. Three files define how the organization works.
+8. **Organization files**. Two files define how the organization works.
    - `.people.headls` lists people and teams.
-   - `.config.headls` says who can edit files, which tests must pass and who must approve the work.
-     headls checks permissions on every action and requires those approvals before merging.
-   - `.hooks.headls` defines how to create files and where they belong.
+   - `.config.headls` says who can edit files, which checks must pass and who must approve the work.
+     headls checks permissions on every action and requires those approvals before applying changes.
 9. **People and teams**. In `.people.headls`, `people` and `teams` are YAML mappings keyed by unique IDs.
    Each person has a `name`. Both `position` and `avatar` are optional.
    `avatar` points to an image in the repository. Without one, show the person’s initials.
@@ -65,9 +61,8 @@ The organization’s creator gets `owner` access, which makes them the root dire
    Teams can include a `description` and an `icon` (an emoji or a Material Symbols name).
 10. **Permission levels**. `admin` includes `write`, and `write` includes `read`. List only the highest level needed.
 11. **Permission lists**. Use person IDs directly and prefix team IDs with `team/`, as in `[sam, team/engineering]`.
-12. **Acceptance tests**. Put recurring tests in `.config.headls`, such as a brand voice check for every article.
-    Add tests specific to one campaign to its task.
-    All applicable tests, including inherited ones, must pass before headls records a change or accepts a review request.
+12. **Checks**. Define checks only by listing script names under `checks` in `.config.headls`, for example `checks: [check-copy]`.
+    All applicable checks, including inherited ones, must pass before headls records a change or accepts a review request.
 13. **Project tools**. headls manages packages through Bun. Teams list tools once in the root `.config.headls`.
     headls keeps Bun’s setup files inside `.headls/`.
     People run scripts by the names their team chose, such as `check-copy`.
@@ -76,7 +71,7 @@ The organization’s creator gets `owner` access, which makes them the root dire
     Use `headls run <script>` to run a named script.
 15. **Exclusive directories**. By default, directories add local permissions to inherited ones.
     `exclusive: true` stops permission inheritance, including `admin`. Subdirectories inherit from there as usual.
-    Tests and review requirements still cascade.
+    Checks and review requirements still cascade.
 16. **Authorship**. The person who records a change remains its author even when an agent did the work.
     Use `--agent <name>` and `--model <name>` to record the agent and model alongside the author.
 17. **First release**. Ship the local workflow through [task review and merge](#first-release-test).
@@ -84,12 +79,13 @@ The organization’s creator gets `owner` access, which makes them the root dire
 18. **Identity**. Without a remote, use the GitHub username configured in `headls.user` for local attribution.
     With a remote, the server identifies each person by a bearer token stored in the operating system’s keychain.
     Check access against the current `.people.headls` and `.config.headls` on every action.
-19. **Removing a test**. When a task removes a required test, headls automatically requires an admin
-    of the directory that defined it to approve the task before merge.
-    That approval replaces the requirement to pass that test for this task only.
-20. **Test permissions**. Tests can read the entire repository in an isolated CI environment.
+19. **Removing a check**. Only the task removing a required check can skip it when recording changes or requesting review.
+    All other requirements still apply. Before completing the task, headls requires approval from a current admin of the directory that defined the check.
+    The check stays in force for other tasks until this task completes.
+20. **Check permissions**. Checks can read every file in the organization in an isolated CI environment.
     Any edits stay in that environment.
-21. **Merge checks**. Test results and approvals expire only if an edit affects the change or task under review.
+21. **Task completion**. Completing a task requires current passing check results and all required approvals.
+    Results and approvals expire only if an edit affects the work under review, its dependencies or the applicable rules.
     Unrelated edits leave both valid.
 22. **Organization setup**. `headls init` starts an organization in the current directory.
     It creates `.headls/`, registers the creator in `.people.headls` and grants root admin access in `.config.headls`.
@@ -105,10 +101,10 @@ For this test, Alex saves changes to a task instead of using `--direct`.
 - **Check permissions**. Alex can edit prices but cannot read payroll.
 - **Keep draft prices off the store**. Customers still see the old prices.
 - **Run checks**. Alex adds a price without a currency.
-  The test blocks this change and keeps the draft intact.
+  The check blocks this change and keeps the draft intact.
 - **Review and merge**. Sam requests a fix, then approves the corrected prices.
-  An unrelated FAQ edit leaves the test results and Sam’s approval intact.
-  If a new tax rate changes the final prices, headls reruns the tests and asks Sam to review again.
+  An unrelated FAQ edit leaves the check results and Sam’s approval intact.
+  If a new tax rate changes the final prices, headls reruns the checks and asks Sam to review again.
 
 Run the same test by importing the primitives from npm. Both paths must enforce the same rules.
 

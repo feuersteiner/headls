@@ -30,11 +30,11 @@
         "1": "Different tools can use the same operations and safeguards."
       },
       "system_of_record": {
-        "scope": "record types or how folder rules control file creation and validation",
+        "scope": "record types or how configured checks validate required fields and file locations",
         "question": "Could the System of Record package build a flexible database on these primitives?",
-        "context": "System of Record is a planned package that lets people and agents query and update individual records in versioned files. For example, a customers/ folder could define a collection. Its rules specify who can create a customer, which recipe to use and which fields are required. The creator fills in the record from the recipe. The organizer checks its location and structure. Inherited and local checks reject invalid data before headls records the change. A manual write or move cannot bypass the recipe. An invoices/ folder could use different fields and rules with the same primitives. Judge whether this design allows that package to be built later.",
-        "0": "The design hardcodes record types, prevents folder-specific creation rules or lets writes bypass required checks.",
-        "1": "A package can define new record types through folders, recipes and rules, then query and update records under the same permissions and checks."
+        "context": "System of Record is a planned package that lets people and agents query and update individual records in versioned files. For example, a customers/ folder could define a collection. Permissions specify who can create a customer. Inherited and local checks configured in .config.headls validate each record’s required fields and location before headls records the change, regardless of which tool created, edited or moved the file. An invoices/ folder could use different fields and rules with the same primitives. Judge whether this design allows that package to be built later.",
+        "0": "The design hardcodes record types, prevents folder-specific checks or lets a tool or file move bypass validation.",
+        "1": "A package can define record types by folder and query and update records under the same permissions. Configured checks enforce required fields and locations across all authoring tools and file moves."
       }
     }
   },
