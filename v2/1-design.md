@@ -207,7 +207,10 @@ headls keeps Bun’s generated files inside `.headls/`.
   The tool list stays unchanged.
 - `headls install <package>` installs a package and adds it to the root `.config.headls`.
   Adding a new tool requires admin access at the root. For example, `headls install agentests` adds Agentests.
-- `headls uninstall agentests` uninstalls Agentests and removes it from the list.
+- `headls uninstall <package>` requires admin access at the root.
+  For example, `headls uninstall agentests` removes Agentests and its entry in the root `.config.headls`.
+  Scripts and required tests stay in place. If a required test can no longer run,
+  headls blocks changes that depend on it until the test passes.
 - `headls run check-copy` runs the `check-copy` script defined in `.config.headls`.
 
 ### Tasks
