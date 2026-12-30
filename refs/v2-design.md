@@ -105,7 +105,7 @@ Use a person’s ID directly (`sam`) and prefix team IDs with `team/` (`team/eng
   - `admin` includes `write` and lets them manage permissions and rules within the grant’s scope.
   - `owner` is `admin` access to the organization’s root directory.
 - `scope` always includes the matched path. `self` covers only that path.
-  `direct-children` adds its immediate children. `all-descendants` extends access to every depth.
+  `children` adds its immediate children. `tree` extends access to every depth.
 
 An organization is the repository’s root directory. Its creator gets `owner` access.
 An `admin` grant on `finance` gives no authority over `sales`.

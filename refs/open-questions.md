@@ -23,7 +23,7 @@ None for the first release.
 10. **Closed dependencies**. Closing B without merging in A → B → C automatically rebases C onto A so work can continue without B.
 11. **Conflict resolution**. headls flags unresolved conflicts to task owners, who decide how much authority to give agents.
 12. **Hidden directories**. Grants can explicitly cover hidden descendants so authorized people need no further permission.
-13. **Grant syntax**. Separate `path` (glob), `access`, `scope` and `include-hidden` for clarity. Every scope includes the matched path. Choose `self`, `direct-children` or `all-descendants`. `include-hidden` defaults to `false`.
+13. **Grant syntax**. Separate `path` (glob), `access`, `scope` and `include-hidden` for clarity. Every scope includes the matched path. Choose `self`, `children` or `tree`. `include-hidden` defaults to `false`.
 14. **Revocation**. Revoke human and agent access immediately. Preserve unfinished work so authorized members can continue.
 15. **Agent permissions**. Agents inherit human permissions by default. Per-agent or per-task restrictions limit access to what the work needs.
 16. **TEST hooks**. All applicable tests accumulate so local rules cannot bypass inherited checks.
