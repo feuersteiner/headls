@@ -229,7 +229,9 @@ headls keeps Bun’s generated files inside `.headls/`.
   Use `--mine` to limit the list to tasks the caller owns.
   `--open` includes tasks awaiting review, `--closed` shows tasks closed without merging,
   and `--done` shows merged tasks. Combine `--mine` with a status, as in `headls task list --mine --done`.
-- `headls task show 42` shows the owner, changes, checks and reviewers for task `42`.
+- `headls task show <id>` shows the task’s title, status, owner, changes, test results and outstanding approvals.
+  For example, `headls task show accept-euros` shows whose approval is still needed.
+  headls checks the caller’s current permissions for both plain text and `--json` output.
 - `headls task close 42` closes the task without merging.
 
 ### Changes
