@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "evaluate": "bun evaluate.ts",
-    "evaluate-uncomitted": "bun evaluate.ts --uncommitted"
+    "evalute": "bun evaluate.ts"
   },
   "dependencies": {
     "@typesafe-ai/sdk": "0.7.0"

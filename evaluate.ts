@@ -47,6 +47,53 @@ export async function evaluatePrinciples(text: string) {
   return { failed, passed, lowRelevance };
 }
 
+type Report = Awaited<ReturnType<typeof evaluatePrinciples>> | { skipped: string };
+
+function style(code: string, text: string) {
+  return Bun.enableANSIColors && Bun.env.NO_COLOR === undefined ? `\x1b[${code}m${text}\x1b[0m` : text;
+}
+
+function formatReport(name: string, report: Report) {
+  const title = style("1", Bun.stripANSI(name).replace(/[\r\n\t]/g, " "));
+  if ("skipped" in report) return `${title}  ${style("2", "Skipped")}  ${report.skipped}`;
+
+  const { failed, passed, lowRelevance } = report;
+  const summary = [
+    style(failed.length ? "1;31" : "2", `${failed.length} failed`),
+    style(passed.length ? "32" : "2", `${passed.length} passed`),
+    style("2", `${lowRelevance.length} low relevance`),
+  ];
+  const lines = [title, summary.join("   ")];
+  const width = Math.min(process.stdout.columns || 96, 100);
+  const indent = "      ";
+
+  function detail(text: string, prefix = "") {
+    const padding = indent + " ".repeat(Bun.stringWidth(prefix));
+    let line = indent + prefix;
+    for (const word of text.split(" ")) {
+      if (Bun.stringWidth(line + word) >= width) {
+        lines.push(line);
+        line = padding;
+      }
+      line += (line.endsWith(" ") ? "" : " ") + word;
+    }
+    lines.push(line);
+  }
+
+  for (const item of [...failed, ...passed]) {
+    const toPass = "toPass" in item ? item.toPass : undefined;
+    const badge = toPass ? style("1;31", "FAIL") : style("1;32", "PASS");
+    const label = item.check.replaceAll("_", " ").replace(/^./, c => c.toUpperCase());
+    const heading = `${badge}  ${style("1", label)} · ${item.principle}`;
+    const metrics = style("2", `${Math.round(item.evaluate * 100)}% alignment   ${Math.round(item.relevance * 100)}% relevance`);
+    const gap = width - Bun.stringWidth(heading + metrics);
+    lines.push("", heading + (gap >= 2 ? " ".repeat(gap) : "\n" + indent) + metrics);
+    detail(item.meaning);
+    if (typeof toPass === "string") detail(toPass, style("36", "To pass") + "  ");
+  }
+  return lines.join("\n");
+}
+
 function git(...args: string[]) {
   const run = Bun.spawnSync(["git", "--literal-pathspecs", ...args], { cwd: import.meta.dir });
   // Git returns 1 for a new file compared to /dev/null.
@@ -56,12 +103,7 @@ function git(...args: string[]) {
   return run.stdout.toString();
 }
 
-async function evaluateChanges([mode, filename, ...extra]: string[]) {
-  const all = mode === "all" && filename === undefined;
-  if (!all && !(mode === "file" && filename && !extra.length)) {
-    throw new Error("Usage: bun evaluate-uncomitted file <filename> | all");
-  }
-
+async function evaluateChanges(filename: string | undefined, json: boolean) {
   const files = new Map<string, string[]>();
   const changes = git("diff", "--name-status", "-z", "--find-renames", "HEAD", "--").split("\0");
   for (let i = 0; changes[i];) {
@@ -78,24 +120,33 @@ async function evaluateChanges([mode, filename, ...extra]: string[]) {
     if (path && !path.endsWith("/")) files.set(path, ["--no-index", "--", "/dev/null", path]);
   }
 
-  const target = filename && Bun.pathToFileURL(filename).href;
-  const reports = new Map<string, unknown>();
+  const target = filename === undefined ? undefined : Bun.pathToFileURL(filename).href;
+  const reports = new Map<string, Report>();
   for (const [path, args] of files) {
     if (target && Bun.pathToFileURL(path).href !== target) continue;
     const diff = git("diff", "--no-color", "--no-ext-diff", "--no-textconv", "--unified=0", ...args);
-    reports.set(path, /^@@ /m.test(diff) ? await evaluatePrinciples(diff) : { skipped: "No text changes." });
+    const report = /^@@ /m.test(diff) ? await evaluatePrinciples(diff) : { skipped: "No text changes." };
+    if (!json) console.log((reports.size ? "\n" : "") + formatReport(path, report));
+    reports.set(path, report);
   }
   if (target && !reports.size) throw new Error(`No uncommitted changes in ${filename}.`);
-  return Object.fromEntries(reports);
+  if (json) console.log(JSON.stringify(Object.fromEntries(reports), null, 2));
+  else if (!reports.size) console.log("No uncommitted changes.");
 }
 
 if (import.meta.main) {
   try {
     const args = Bun.argv.slice(2);
-    const result = args[0] === "--uncommitted"
-      ? await evaluateChanges(args.slice(1))
-      : await evaluatePrinciples(args.length || process.stdin.isTTY ? args.join(" ") : await Bun.stdin.text());
-    console.log(JSON.stringify(result, null, 2));
+    const json = args.includes("--json");
+    if (json) args.splice(args.indexOf("--json"), 1);
+    if (args[0] === "--text") {
+      const text = args.length > 1 || process.stdin.isTTY ? args.slice(1).join(" ") : await Bun.stdin.text();
+      const result = await evaluatePrinciples(text);
+      console.log(json ? JSON.stringify(result, null, 2) : formatReport("Design principles", result));
+    } else {
+      if (args.length > 1) throw new Error("Usage: bun evaluate [filename] [--json]");
+      await evaluateChanges(args[0], json);
+    }
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
