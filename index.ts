@@ -18,6 +18,15 @@ export type {
   Subject,
   Team,
 } from "./src/iam/index.ts";
+export type {
+  ApproveReview,
+  CanCompleteTask,
+  RejectReview,
+  RequestReview,
+  Review,
+  ReviewDecision,
+  ReviewResponse,
+} from "./src/reviews/index.ts";
 export type { Storage } from "./src/storage/index.ts";
 export type {
   AddTaskInput,
