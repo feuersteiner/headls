@@ -1,7 +1,7 @@
 # headls
 
-Read [the design](refs/v2-design.md) and [the v2 decisions](refs/open-questions.md#v2-decisions).
-The [Alex and Sam scenario](refs/open-questions.md#first-release-test) defines v1 acceptance.
+Read [the design](.refs/v2-design.md) and [the v2 decisions](.refs/open-questions.md#v2-decisions).
+The [Alex and Sam scenario](.refs/open-questions.md#first-release-test) defines v1 acceptance.
 Ship the local workflow through task review and merge. Remote collaboration comes later.
 
 ## Domain ownership
