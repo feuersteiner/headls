@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "types": ["bun"],
+    "target": "ESNext",
+    "module": "Preserve",
+    "resolveJsonModule": true,
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  }
+}
