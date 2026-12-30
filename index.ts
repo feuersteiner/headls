@@ -1,4 +1,13 @@
 export type {
+  AddChange,
+  AddChangeInput,
+  Change,
+  FileChange,
+  FileOperation,
+  Hunk,
+  ListChanges,
+} from "./src/changes/index.ts";
+export type {
   Access,
   AccessPolicy,
   AccessRequest,
