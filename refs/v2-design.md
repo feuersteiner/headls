@@ -23,6 +23,16 @@ Refine how your company operates while headls manages the loop for you, from tas
 headls should give people the greatest possible freedom with the fewest possible primitives.
 We will keep simplifying how they fit together until people only have to make choices that matter to the work. be implicit where you can without being verbose, convention over configuration and use business-friendly naming conventions.
 
+## First release
+
+In v1, two people can work together remotely, from the get go.
+Direct changes, AI impact assessment, stacked tasks and remote sync come later.
+
+Publish the headls primitives on npm. The CLI imports them to manage tasks, changes and reviews.
+The primitives check permissions on every action and enforce the rules in `.config.headls`.
+They block changes that fail required tests and merges that lack required approvals.
+A future server can import the same primitives without running the CLI.
+
 ## Domain model
 
 ```mermaid
@@ -72,6 +82,16 @@ headls checks the person’s current permissions and the directory and task rule
 Separate agent identities and permissions are deferred to the cloud service.
 
 A **team** groups people who share access to resources. For example, the finance team can own the payroll directory while a separate grant lets the CEO read it without joining the team.
+
+### Identity
+
+A repository without a remote works offline. The CLI reads the person’s GitHub username
+from `headls.user` in `.git/config` and matches it to an ID in `.people.headls`.
+Anyone who can edit that setting can claim another person’s ID.
+
+With a remote, the server issues each person a bearer token tied to their ID.
+The CLI stores the token in the operating system’s keychain.
+The server checks current team membership in `.people.headls` and permissions in `.config.headls` on every action.
 
 ### Permissions and inheritance
 
@@ -145,6 +165,11 @@ Reviewers can assess both tasks in parallel, but the billing task merges first.
 5. **Reviewers** approve the `task` or send it back to step 2.
 6. **headls** merges approved `tasks` in dependency order and skips closed ones.
 
+Test results and approvals expire only when an edit affects the work under review.
+Work continues on the same task while headls reruns the required tests and requests a fresh review.
+The task can merge once the tests pass and the required reviewers approve.
+Unrelated edits leave both results and approvals intact.
+
 ## Automation
 
 Directories inherit `hooks` from their parents. **headls** runs the applicable hooks in order.
@@ -158,8 +183,17 @@ An admin lists the directory’s test hooks in `.config.headls`.
 The task creator adds acceptance tests specific to the work.
 Both sets of tests add to inherited tests. Expensive tests can run on demand.
 
+Tests run in an isolated CI environment and can read every file in the repository.
+Any edits they make stay in that environment.
+
 **headls** stops at the first failure and leaves edits unrecorded.
 All applicable tests must pass before **headls** records a `change` or accepts a `review` request.
+
+When a task removes a required test, headls automatically requires approval from an admin
+of the directory that defined it. The author can record changes and request review
+without passing that test. All other tests and review requirements still apply.
+headls verifies the reviewer’s admin access and requires their approval before merging the task.
+The test stays in force for other tasks until the removal merges.
 
 ### Tools
 
@@ -197,6 +231,42 @@ Use `add` to create, `list` to browse, `show` to inspect, `update` to edit and `
 Use `--help` at any level and `--json` for machine-readable output.
 **headls** writes results to `stdout` and errors to `stderr`.
 It exits with `0` on success, `1` on failure and `2` for invalid arguments.
+
+### Start an organization
+
+`headls init` starts a local organization in the current directory without asking for a remote.
+Use `headls init --remote <url>` to set the remote for a shared organization.
+
+headls creates `.headls/` for internal data,
+adds the creator to `.people.headls` and grants them admin access in the root `.config.headls`.
+Running `headls init` again preserves the existing files and permissions.
+
+For local setup, headls reuses the GitHub username in `headls.user`.
+If it’s missing, headls asks once and saves the answer in `.git/config`.
+Press Enter to use the display name suggested from Git’s `user.name`.
+
+```console
+$ headls init
+GitHub username? alex
+Display name? (Alex Morgan)
+
+Organization created.
+```
+
+`.people.headls`
+
+```yaml
+people:
+  alex:
+    name: Alex Morgan
+```
+
+`.config.headls`
+
+```yaml
+permissions:
+  admin: [alex]
+```
 
 ### Packages and scripts
 
