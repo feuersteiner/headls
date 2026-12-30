@@ -25,8 +25,8 @@ We will keep simplifying how they fit together until people only have to make ch
 
 ## First release
 
-In v1, two people can work together remotely, from the get go.
-Direct changes, AI impact assessment, stacked tasks and remote sync come later.
+In v1, two people can [work locally through task review and merge](open-questions.md#first-release-test).
+Remote collaboration and sync, direct changes, AI impact assessment and stacked tasks come later.
 
 Publish the headls primitives on npm. The CLI imports them to manage tasks, changes and reviews.
 The primitives check permissions on every action and enforce the rules in `.config.headls`.
@@ -206,11 +206,12 @@ If the list includes `check-copy`, headls runs that same script and blocks the c
 
 ## Storage
 
-An `organization` is a directory of files. Its `origin` can be local or remote.
+An `organization` is a directory of files. The primitives read and write files through a shared storage interface.
+In v1, a local adapter reads and writes files directly on disk. Support for line diffs is optional.
 
-- With a local `origin`, **headls** reads and writes files directly.
-- With a remote `origin`, **headls** reads and writes the same files through an HTTP API.
+### Remote storage after v1
 
+For a remote `origin`, an adapter reads and writes the same files through an HTTP API.
 The HTTP protocol is open. Lastware sells a server that implements it and supports tokens.
 
 By default, **headls** syncs changes in both directions in the background.
@@ -235,7 +236,7 @@ It exits with `0` on success, `1` on failure and `2` for invalid arguments.
 ### Start an organization
 
 `headls init` starts a local organization in the current directory without asking for a remote.
-Use `headls init --remote <url>` to set the remote for a shared organization.
+After v1, `headls init --remote <url>` will set the remote for a shared organization.
 
 headls creates `.headls/` for internal data,
 adds the creator to `.people.headls` and grants them admin access in the root `.config.headls`.
