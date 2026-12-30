@@ -158,17 +158,19 @@ Reviewers can assess both tasks in parallel, but the billing task merges first.
 
 ## Workflow
 
-1. The **creator** assigns the `task`, names the **reviewers** and sets `acceptance tests`.
-2. The **task owner** or their **agent** edits the files and resolves conflicts.
+1. The **creator** assigns the `task`, names the **reviewers** and sets `acceptance tests`. New tasks start in `todo`.
+2. The **task owner** or their **agent** starts work (`doing`), edits the files and resolves conflicts.
 3. **headls** records each `change` only after the required `checks` pass.
-4. The **task owner** requests `review` once the `task` passes all applicable `checks`.
-5. **Reviewers** approve the `task` or send it back to step 2.
+4. The **task owner** requests review once the `task` passes all applicable `checks`, moving it from `doing` to `review`.
+5. **Reviewers** approve the `task` or send it back to `doing`.
 6. **headls** merges approved `tasks` in dependency order and skips closed ones.
 
 Test results and approvals expire only when an edit affects the work under review.
-Work continues on the same task while headls reruns the required tests and requests a fresh review.
-The task can merge once the tests pass and the required reviewers approve.
+The task returns to `doing` while headls reruns the required tests and requests a fresh review.
+Once the tests pass and the required reviewers approve, merging moves the task from `review` to `done`.
 Unrelated edits leave both results and approvals intact.
+
+Any active task can be `closed` without merging. Both `closed` and `done` are terminal.
 
 ## Automation
 
@@ -298,7 +300,7 @@ headls keeps Bun’s generated files inside `.headls/`.
   headls still enforces the rules of every directory the task touches.
 - `headls task list` shows open tasks the caller can see, newest first.
   Use `--mine` to limit the list to tasks the caller owns.
-  `--open` includes tasks awaiting review, `--closed` shows tasks closed without merging,
+  `--open` includes `todo`, `doing` and `review`, `--closed` shows tasks closed without merging,
   and `--done` shows merged tasks. Combine `--mine` with a status, as in `headls task list --mine --done`.
 - `headls task show <id>` shows the task’s title, status, owner, changes, test results and outstanding approvals.
   For example, `headls task show accept-euros` shows whose approval is still needed.
