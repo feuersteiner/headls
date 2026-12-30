@@ -21,7 +21,7 @@ Refine how your company operates while headls manages the loop for you, from tas
 ### We are and will stay out of the way
 
 headls should give people the greatest possible freedom with the fewest possible primitives.
-We will keep simplifying how they fit together until people only have to make choices that matter to the work.
+We will keep simplifying how they fit together until people only have to make choices that matter to the work. be implicit where you can without being verbose, convention over configuration and use business-friendly naming conventions.
 
 ## Domain model
 
@@ -37,7 +37,7 @@ flowchart TB
         owner -->|Delegated work| ownerAgents["🤖 Owner’s agents"]
         member -->|Delegated work| memberAgents["🤖 Member’s agents"]
         member -->|Edits| iam
-        ownerAgents & memberAgents -->|Agent edits| iam
+        ownerAgents & memberAgents -->|Use the delegating person’s identity| iam
 
         iam -->|Authorized edits| hooks["⚙️ Hooks"]
         hooks -->|Validated edits| change["📝 Change"]
@@ -66,7 +66,10 @@ flowchart TB
 
 A **person** can act directly or delegate work to agents. People can receive access individually or through team membership.
 
-An **agent** acts on behalf of a person. Each action identifies both the agent and the person it represents. By default, the agent inherits that person’s permissions. Restrictions on the agent or the task can narrow those permissions.
+By default, a person and their **agent** share one identity in the CLI.
+People set the limits of a task. Agents work independently within those limits.
+headls checks the person’s current permissions and the directory and task rules on every action.
+Separate agent identities and permissions are deferred to the cloud service.
 
 A **team** groups people who share access to resources. For example, the finance team can own the payroll directory while a separate grant lets the CEO read it without joining the team.
 
@@ -83,14 +86,25 @@ Use a person’s ID directly (`sam`) and prefix team IDs with `team/` (`team/eng
   - `owner` is `admin` access to the organization’s root directory.
 - `scope` always includes the matched path. `self` covers only that path.
   `direct-children` adds its immediate children. `all-descendants` extends access to every depth.
-- `include-hidden` defaults to `false`. Set it to `true` to include hidden descendants within scope.
 
 An organization is the repository’s root directory. Its creator gets `owner` access.
 An `admin` grant on `finance` gives no authority over `sales`.
 
-A `read` grant on `finance` with `all-descendants` covers `finance/reports/annual.md`.
-If `finance/payroll` is hidden, the grant skips that directory and its contents
-unless `include-hidden` is `true`.
+By default, `exclusive` is `false`. A directory adds its own permissions to those it inherits.
+Set `exclusive: true` in the directory’s `.config.headls` to stop inheriting permissions, including `admin`.
+Subdirectories inherit from that directory as usual. Inherited tests and review requirements still apply.
+
+`finance/payroll/.config.headls`
+
+```yaml
+exclusive: true
+
+permissions:
+  admin: [lee]
+```
+
+Only Lee can read, edit or manage payroll.
+Sam administers `finance`, but headls denies Sam access to `finance/payroll`.
 
 ### Revocation
 
@@ -108,7 +122,9 @@ A task can hold several changes. They stay separate until the task merges.
 Meanwhile, headls keeps the task up to date as the organization accepts other changes.
 
 A **change** groups edits into a single history entry.
-It has a title, a list of files and the identity of the person or agent behind it.
+It has a title, a list of files and an author.
+When Sam or Sam’s agent records a change, history lists Sam as the author.
+Use `--agent` and `--model` to record which agent and model did the work.
 Only edits to the selected files go into the change. Other edits stay pending.
 All applicable checks must pass before headls records it.
 
@@ -138,10 +154,21 @@ Directories inherit `hooks` from their parents. **headls** runs the applicable h
 3. The `test` hooks check organization rules, directory rules and `task` acceptance criteria.
 
 When a directory requires a `recipe`, **headls** rejects manual creation and moves into that directory.
-Local tests add to inherited tests. Expensive tests can run on demand.
+An admin lists the directory’s test hooks in `.config.headls`.
+The task creator adds acceptance tests specific to the work.
+Both sets of tests add to inherited tests. Expensive tests can run on demand.
 
 **headls** stops at the first failure and leaves edits unrecorded.
 All applicable tests must pass before **headls** records a `change` or accepts a `review` request.
+
+### Tools
+
+headls is the project’s package manager. Teams list tools and name scripts in the root `.config.headls`.
+headls uses Bun to resolve and install packages and keeps generated files like `package.json` inside `.headls/`.
+
+For example, an editor can use `headls run check-copy` to check a draft.
+Before recording a change, headls reads the required tests from `.config.headls`.
+If the list includes `check-copy`, headls runs that same script and blocks the change until it passes.
 
 ## Storage
 
@@ -160,7 +187,8 @@ The remote `origin` has the ultimate authority.
 
 ## CLI
 
-People and agents use `headls <entity> <verb> [arguments] [flags]`.
+Most commands follow `headls <entity> <verb> [arguments] [flags]`.
+Packages and scripts use `install`, `uninstall` and `run` directly after `headls`.
 **headls** checks the caller’s permissions on every request.
 
 All entities use the same verbs for the operations they support.
@@ -169,6 +197,13 @@ Use `add` to create, `list` to browse, `show` to inspect, `update` to edit and `
 Use `--help` at any level and `--json` for machine-readable output.
 **headls** writes results to `stdout` and errors to `stderr`.
 It exits with `0` on success, `1` on failure and `2` for invalid arguments.
+
+### Packages and scripts
+
+- `headls install` installs all tools listed in the root `.config.headls`.
+- `headls install agentests` installs Agentests and adds it to the tool list.
+- `headls uninstall agentests` uninstalls Agentests and removes it from the list.
+- `headls run check-copy` runs the `check-copy` script defined in `.config.headls`.
 
 ### Tasks
 
@@ -183,6 +218,8 @@ For `headls change add`, give the title followed by one or more file paths.
 
 - `headls change add "Show euro prices" checkout.ts prices.ts --task 42` adds both files to the change on task `42`.
 - `headls change add "Fix a typo" faq.md --direct` saves only the edits to `faq.md`.
+- `headls change add "Update prices" prices.ts --task 42 --agent codex --model gpt-astra-6.3`
+  records the agent and model alongside the author.
 
 ### Reviewers
 
