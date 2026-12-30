@@ -211,7 +211,10 @@ headls keeps Bun’s generated files inside `.headls/`.
   For example, `headls uninstall agentests` removes Agentests and its entry in the root `.config.headls`.
   Scripts and required tests stay in place. If a required test can no longer run,
   headls blocks changes that depend on it until the test passes.
-- `headls run check-copy` runs the `check-copy` script defined in `.config.headls`.
+- `headls run <script>` looks up the script in the root `.config.headls` and runs it
+  in the current directory with the caller’s permissions. It forwards any additional arguments to the script.
+  For example, `headls run check-copy draft.md` passes `draft.md` to `check-copy`.
+  If the team requires that check, headls still runs it independently in CI.
 
 ### Tasks
 
