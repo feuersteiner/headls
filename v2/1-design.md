@@ -225,7 +225,10 @@ headls keeps Bun’s generated files inside `.headls/`.
   To choose the ID, run `headls task add "Accept euros" --id 42`.
   Use `--reviewer sam` and `--test euro-checkout` to add a reviewer and an acceptance test.
   headls still enforces the rules of every directory the task touches.
-- `headls task list` shows the tasks the caller can see.
+- `headls task list` shows open tasks the caller can see, newest first.
+  Use `--mine` to limit the list to tasks the caller owns.
+  `--open` includes tasks awaiting review, `--closed` shows tasks closed without merging,
+  and `--done` shows merged tasks. Combine `--mine` with a status, as in `headls task list --mine --done`.
 - `headls task show 42` shows the owner, changes, checks and reviewers for task `42`.
 - `headls task close 42` closes the task without merging.
 
