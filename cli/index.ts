@@ -16,6 +16,7 @@ const headls = command({
 await clinguini(headls);
 
 export type { Command as CliCommand } from "clinguini";
+export type { TaskFilter } from "./task/list/index.ts";
 
 /** 0 for success, 1 for failure, 2 for invalid arguments. */
 export type ExitCode = 0 | 1 | 2;

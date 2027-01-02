@@ -1,4 +1,3 @@
-/** CLI `--open` includes todo, doing and review. `--done` shows completed tasks. */
 export type TaskStatus = "todo" | "doing" | "done" | "review" | "closed";
 
 export interface Task {
