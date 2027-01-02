@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 import { clinguini, command } from "clinguini";
 import { init } from "./init/index.ts";
+import { install } from "./install/index.ts";
+import { uninstall } from "./uninstall/index.ts";
 
 const headls = command({
   name: "headls",
   description: "Manage tasks, changes and reviews.",
-  commands: [init],
+  commands: [init, install, uninstall],
   utils: { help: true },
 });
 
