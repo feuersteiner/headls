@@ -12,7 +12,7 @@ Ship the local workflow through task review and merge. Remote collaboration come
 - `src/reviews/` tracks approvals and decides whether a task can merge.
 - `src/checks/` runs checks configured in `.config.headls`.
 - `src/storage/` defines the read/write interface and provides the local adapter.
-- `src/cli/` parses commands, calls the public npm primitives and formats results.
+- `cli/` parses commands with Clinguini, calls the public npm primitives and formats results.
 
 Enforce rules in the primitives so every caller gets the same behavior.
 

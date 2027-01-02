@@ -28,5 +28,5 @@
     "noUnusedParameters": false,
     "noPropertyAccessFromIndexSignature": false
   },
-  "include": ["index.ts", "types.ts"]
+  "include": ["index.ts", "types.ts", "cli/index.ts"]
 }
