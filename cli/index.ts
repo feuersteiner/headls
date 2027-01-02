@@ -4,6 +4,7 @@ import { change } from "./change/index.ts";
 import { check } from "./check/index.ts";
 import { init } from "./init/index.ts";
 import { install } from "./install/index.ts";
+import { reviewer } from "./reviewer/index.ts";
 import { run } from "./run/index.ts";
 import { task } from "./task/index.ts";
 import { uninstall } from "./uninstall/index.ts";
@@ -11,7 +12,7 @@ import { uninstall } from "./uninstall/index.ts";
 const headls = command({
   name: "headls",
   description: "Manage tasks, changes and reviews.",
-  commands: [init, install, uninstall, run, task, change, check],
+  commands: [init, install, uninstall, run, task, change, reviewer, check],
   utils: { help: true },
 });
 
