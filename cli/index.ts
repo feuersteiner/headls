@@ -2,12 +2,13 @@
 import { clinguini, command } from "clinguini";
 import { init } from "./init/index.ts";
 import { install } from "./install/index.ts";
+import { run } from "./run/index.ts";
 import { uninstall } from "./uninstall/index.ts";
 
 const headls = command({
   name: "headls",
   description: "Manage tasks, changes and reviews.",
-  commands: [init, install, uninstall],
+  commands: [init, install, uninstall, run],
   utils: { help: true },
 });
 
