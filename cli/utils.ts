@@ -1,10 +1,11 @@
-import { flag, type Handler } from "clinguini";
+import { flag, param, type Handler } from "clinguini";
 
 export const json = flag({
   name: "json",
   type: "boolean",
   description: "Write machine-readable JSON.",
 });
+export const taskId = param({ name: "id", description: "Task ID." });
 
 export function fail({ flags }: Parameters<Handler>[0], message: string, code: 1 | 2) {
   console.error(flags.json ? JSON.stringify({ error: message }) : message);
